@@ -9,7 +9,7 @@ on:
       ksu_repo:
         description: 'KernelSU 仓库 (owner/repo)'
         required: false
-        default: 'SukiSU-Nova/SukiSU-Nova'
+        default: 'tiann/KernelSU'
       ksu_ref:
         description: 'KernelSU 分支（留空用默认分支）'
         required: false
@@ -71,7 +71,7 @@ jobs:
           exec >>"$LOG" 2>&1
           KDIR="$RUNNER_TEMP/kernel"; TC="$HOME/tc"; OUT="$KDIR/out"
 
-          KSU_REPO="${KSU_REPO:-SukiSU-Nova/SukiSU-Nova}"
+          KSU_REPO="${KSU_REPO:-tiann/KernelSU}"
           SUSFS_REF="${SUSFS_REF:-gki-android16-6.12}"
           KERNEL_BRANCH="${KERNEL_BRANCH:-android16-6.12}"
           SKIP_SUSFS="${SKIP_SUSFS:-false}"
