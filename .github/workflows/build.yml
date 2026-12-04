@@ -1,116 +1,208 @@
 name: build-myron
 
-# 触发：推送到 main，或手动 Run workflow
 on:
   push:
     branches: [ main ]
     paths-ignore: [ '**.md' ]
   workflow_dispatch:
+    inputs:
+      ksu_repo:
+        description: 'KernelSU 仓库 (owner/repo)'
+        required: false
+        default: 'SukiSU-Nova/SukiSU-Nova'
+      ksu_ref:
+        description: 'KernelSU 分支（留空用默认分支）'
+        required: false
+        default: ''
+      susfs_ref:
+        description: 'SUSFS 分支/标签'
+        required: false
+        default: 'gki-android16-6.12'
+      skip_susfs:
+        description: '跳过 SUSFS（true 则不集成）'
+        required: false
+        default: 'false'
+      kernel_branch:
+        description: 'ACK 内核分支'
+        required: false
+        default: 'android16-6.12'
+      extra_config:
+        description: '追加到 .config 的额外配置（每行一个）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
 
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 240
+    timeout-minutes: 300
     env:
-      KERNEL_BRANCH: android16-6.12
+      KSU_REPO: ${{ inputs.ksu_repo }}
+      KSU_REF: ${{ inputs.ksu_ref }}
+      SUSFS_REF: ${{ inputs.susfs_ref }}
+      SKIP_SUSFS: ${{ inputs.skip_susfs }}
+      KERNEL_BRANCH: ${{ inputs.kernel_branch }}
+      EXTRA_CONFIG: ${{ inputs.extra_config }}
       CLANG_VER: clang-r536225
       VENDOR_CFG_URL: https://raw.githubusercontent.com/yuwenhua653/android_kernel_xiaomi_sm8850/myron/native-kbuild/arch/arm64/configs/vendor/myron_GKI.config
-      SUSFS_ARCHIVE: https://gitlab.com/simonpunk/susfs4ksu/-/archive/gki-android16-6.12/susfs4ksu-gki-android16-6.12.tar.gz
+      STOCK_SUBLEVEL: "69"
+      STOCK_LOCALVERSION: -android16-6-g43b5ab7e247d-abogki561813157-4k
+      GH_TOKEN: ${{ github.token }}
 
     steps:
       - uses: actions/checkout@v4
 
-      - name: 安装依赖
+      - name: 构建
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq bc bison flex libssl-dev libelf-dev \
-            lz4 zstd cpio rsync xz-utils python3 git curl ca-certificates patch
+          set -Eeuo pipefail
+          LOG="$RUNNER_TEMP/build.log"; : > "$LOG"
+          KDIR="$RUNNER_TEMP/kernel"; TC="$RUNNER_TEMP/tc"; OUT="$KDIR/out"
 
-      - name: 工具链 clang-r536225（对齐原厂）
-        run: |
-          mkdir -p "$HOME/tc"
-          curl -LSs "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz" \
-            | tar -xz -C "$HOME/tc"
-          echo "$HOME/tc/bin" >> "$GITHUB_PATH"
-          "$HOME/tc/bin/clang" --version | head -2
+          KSU_REPO="${KSU_REPO:-SukiSU-Nova/SukiSU-Nova}"
+          SUSFS_REF="${SUSFS_REF:-gki-android16-6.12}"
+          KERNEL_BRANCH="${KERNEL_BRANCH:-android16-6.12}"
+          SKIP_SUSFS="${SKIP_SUSFS:-false}"
+          STOCK_RELEASE="6.12.${STOCK_SUBLEVEL}${STOCK_LOCALVERSION}"
 
-      - name: 拉取 ACK 源码
-        run: |
-          git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$HOME/kernel"
-          cd "$HOME/kernel"
-          head -5 Makefile
-          git log --oneline -1
+          log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
 
-      - name: 集成 KernelSU（SukiSU-Nova 内置）
-        run: |
-          cd "$HOME/kernel"
-          git clone --depth=1 https://github.com/SukiSU-Nova/SukiSU-Nova KernelSU
-          ln -sfn ../KernelSU/kernel drivers/kernelsu
-          grep -q kernelsu drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
-          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
-          echo "--- drivers/Makefile tail ---"; tail -3 drivers/Makefile
+          report() {
+            code=$?
+            log "===== 失败，退出码 $code ====="
+            if [ -s "$LOG" ]; then
+              MSG=$(tail -n 100 "$LOG" | sed 's/\r$//' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')
+              echo "::error title=build-failed-${code}::${MSG:0:60000}"
+            fi
+            exit $code
+          }
+          trap report ERR
 
-      - name: 应用 SUSFS 补丁
-        run: |
-          cd "$HOME/kernel"
-          curl -LSs -o /tmp/susfs.tar.gz "$SUSFS_ARCHIVE"
-          mkdir -p /tmp/susfs && tar -xzf /tmp/susfs.tar.gz -C /tmp/susfs --strip-components=1
-          echo "--- kernel_patches ---"; ls /tmp/susfs/kernel_patches/ | head -20
-          P="$(find /tmp/susfs/kernel_patches -name '*add_susfs*gki-android16-6.12*.patch' | head -1)"
-          echo "selected patch: $P"
-          test -n "$P"
-          patch -p1 --forward < "$P"
+          log "参数: ksu=$KSU_REPO ref=${KSU_REF:-default} susfs=$SUSFS_REF skip_susfs=$SKIP_SUSFS branch=$KERNEL_BRANCH"
 
-      - name: 生成配置（gki_defconfig + myron vendor fragment）
-        run: |
-          cd "$HOME/kernel"
+          log "===== 1/8 依赖 ====="
+          sudo apt-get update -qq >>"$LOG" 2>&1
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+            bc bison flex libssl-dev libelf-dev libdw-dev lz4 zstd cpio rsync \
+            xz-utils python3 git curl ca-certificates patch dwarves kmod >>"$LOG" 2>&1
+
+          log "===== 2/8 工具链 ====="
+          mkdir -p "$TC"
+          curl -LSs "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz" | tar -xz -C "$TC"
+          export PATH="$TC/bin:$PATH"
+          log "$(clang --version | head -1)"
+          for t in ld.lld llvm-strip pahole; do printf '%-12s %s\n' "$t" "$(command -v $t || echo MISSING)" | tee -a "$LOG"; done
+
+          log "===== 3/8 源码 ====="
+          git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$KDIR" >>"$LOG" 2>&1
+          cd "$KDIR"
+          log "原始版本: $(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) =' Makefile | tr '\n' ' ')"
+          log "HEAD: $(git log --oneline -1)"
+
+          log "===== 4/8 KernelSU 内置 ====="
+          if [ -n "${KSU_REF:-}" ]; then
+            git clone --depth=1 -b "$KSU_REF" "https://github.com/$KSU_REPO" "$KDIR/KernelSU" >>"$LOG" 2>&1
+          else
+            git clone --depth=1 "https://github.com/$KSU_REPO" "$KDIR/KernelSU" >>"$LOG" 2>&1
+          fi
+          ls "$KDIR/KernelSU" | tee -a "$LOG"
+          if [ -d "$KDIR/KernelSU/kernel" ]; then KSUDIR=../KernelSU/kernel; else KSUDIR=../KernelSU; fi
+          log "KSU 内核目录: $KSUDIR"
+          ln -sfn "$KSUDIR" drivers/kernelsu
+          grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
+          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/^endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+          log "KSU 文件: $(ls drivers/kernelsu | tr '\n' ' ' | head -c 200)"
+
+          log "===== 5/8 SUSFS ====="
+          if [ "$SKIP_SUSFS" = "true" ]; then
+            log "按要求跳过 SUSFS"
+          else
+            mkdir -p "$RUNNER_TEMP/susfs"
+            curl -LSs -o "$RUNNER_TEMP/susfs.tar.gz" "https://gitlab.com/simonpunk/susfs4ksu/-/archive/${SUSFS_REF}/susfs4ksu-${SUSFS_REF}.tar.gz"
+            tar -xzf "$RUNNER_TEMP/susfs.tar.gz" -C "$RUNNER_TEMP/susfs" --strip-components=1
+            P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name "*add_susfs*${KERNEL_BRANCH}*.patch" | head -1)
+            if [ -z "$P" ]; then P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name '*add_susfs*.patch' | head -1); fi
+            log "补丁: ${P:-NONE}"
+            [ -n "$P" ] || { log "未找到 SUSFS 补丁"; false; }
+            patch -p1 --forward --no-backup-if-mismatch < "$P" >>"$LOG" 2>&1
+            log "SUSFS 应用完成"
+          fi
+
+          log "===== 6/8 对齐原厂 release ====="
+          sed -i "s/^SUBLEVEL = .*/SUBLEVEL = ${STOCK_SUBLEVEL}/" Makefile
+          log "Makefile: $(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) =' Makefile | tr '\n' ' ')"
+
+          log "===== 7/8 配置 ====="
+          rm -rf "$OUT"
+          make ARCH=arm64 LLVM=1 O=out gki_defconfig >>"$LOG" 2>&1
           mkdir -p arch/arm64/configs/vendor
           curl -LSs -o arch/arm64/configs/vendor/myron_GKI.config "$VENDOR_CFG_URL"
-          wc -l arch/arm64/configs/vendor/myron_GKI.config
-
-          make ARCH=arm64 LLVM=1 O=out gki_defconfig
+          log "vendor fragment: $(wc -l < arch/arm64/configs/vendor/myron_GKI.config) 行"
           cat arch/arm64/configs/vendor/myron_GKI.config >> out/.config
+          {
+            echo "CONFIG_LOCALVERSION=\"${STOCK_LOCALVERSION}\""
+            echo "CONFIG_KSU=y"
+            if [ "$SKIP_SUSFS" != "true" ]; then
+              echo "CONFIG_KSU_SUSFS=y"
+              echo "CONFIG_KSU_SUSFS_SUS_PATH=y"
+              echo "CONFIG_KSU_SUSFS_SUS_MOUNT=y"
+              echo "CONFIG_KSU_SUSFS_SUS_KSTAT=y"
+              echo "CONFIG_KSU_SUSFS_SPOOF_UNAME=y"
+              echo "CONFIG_KSU_SUSFS_ENABLE_LOG=y"
+              echo "CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y"
+              echo "CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y"
+              echo "CONFIG_KSU_SUSFS_OPEN_REDIRECT=y"
+            fi
+          } >> out/.config
+          if [ -n "${EXTRA_CONFIG:-}" ]; then
+            echo "--- 追加自定义配置 ---"; echo "$EXTRA_CONFIG" | tee -a "$LOG"
+            echo "$EXTRA_CONFIG" >> out/.config
+          fi
+          make ARCH=arm64 LLVM=1 O=out olddefconfig >>"$LOG" 2>&1
+          log "--- 生效项 ---"
+          grep -E '^(CONFIG_KSU=|CONFIG_KSU_SUSFS=|CONFIG_LOCALVERSION=|CONFIG_LTO|CONFIG_CFI_CLANG=|CONFIG_MODULES=|CONFIG_TRIM_UNUSED_KSYMS=)' out/.config | tee -a "$LOG" || true
+          grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; false; }
 
-          cat >> out/.config <<'EOF'
-          CONFIG_KSU=y
-          CONFIG_KSU_SUSFS=y
-          CONFIG_KSU_SUSFS_SUS_PATH=y
-          CONFIG_KSU_SUSFS_SUS_MOUNT=y
-          CONFIG_KSU_SUSFS_SUS_KSTAT=y
-          CONFIG_KSU_SUSFS_SPOOF_UNAME=y
-          CONFIG_KSU_SUSFS_ENABLE_LOG=y
-          CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
-          CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
-          CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
-          EOF
+          log "===== 8/8 编译 ====="
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image 2>&1 | tee -a "$LOG" | tail -n 20
+          [ -f "$OUT/arch/arm64/boot/Image" ] || { log "未产出 Image"; false; }
+          log "Image: $(stat -c%s "$OUT/arch/arm64/boot/Image") 字节"
+          log "utsrelease: $(cat "$OUT/include/generated/utsrelease.h" 2>/dev/null || echo UNKNOWN)"
+          grep -q "$STOCK_RELEASE" "$OUT/include/generated/utsrelease.h" && log "release 与原厂一致 OK" || log "警告: release 不匹配"
 
-          make ARCH=arm64 LLVM=1 O=out olddefconfig
-          echo "=== 生效的关键项 ==="
-          grep -E 'CONFIG_KSU|CONFIG_SUSFS|CONFIG_LTO|CONFIG_CFI_CLANG|CONFIG_MODULES=' out/.config || true
+          mkdir -p "$GITHUB_WORKSPACE/artifacts"
+          cp "$OUT/arch/arm64/boot/Image" "$GITHUB_WORKSPACE/artifacts/Image"
+          cp "$OUT/.config" "$GITHUB_WORKSPACE/artifacts/kernel.config"
+          log "SUSFS 符号: $(strings -a "$OUT/arch/arm64/boot/Image" | grep -c susfs || true)"
+          log "KSU 符号: $(strings -a "$OUT/arch/arm64/boot/Image" | grep -ci kernelsu || true)"
 
-      - name: 编译内核
-        run: |
-          cd "$HOME/kernel"
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image 2>&1 | tail -80
+          log "===== 重打包 boot.img ====="
+          set +e
+          T="$RUNNER_TEMP/bt"; mkdir -p "$T"
+          git clone --depth=1 https://android.googlesource.com/platform/system/tools/mkbootimg "$T/mk" >>"$LOG" 2>&1
+          curl -LSs "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT" | base64 -d > "$T/avbtool.py"
+          curl -LSs "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa2048.pem?format=TEXT" | base64 -d > "$T/testkey.pem"
+          gzip -9 -c "$OUT/arch/arm64/boot/Image" > "$GITHUB_WORKSPACE/artifacts/Image.gz"
+          python3 "$T/mk/mkbootimg.py" --header_version 4 --pagesize 4096 \
+            --kernel "$GITHUB_WORKSPACE/artifacts/Image.gz" --cmdline "" \
+            --output "$GITHUB_WORKSPACE/artifacts/boot_myron.img" >>"$LOG" 2>&1
+          python3 "$T/avbtool.py" add_hash_footer \
+            --image "$GITHUB_WORKSPACE/artifacts/boot_myron.img" \
+            --partition_name boot --partition_size 100663296 \
+            --key "$T/testkey.pem" --algorithm SHA256_RSA2048 >>"$LOG" 2>&1
+          if [ "$(stat -c%s "$GITHUB_WORKSPACE/artifacts/boot_myron.img")" = "100663296" ]; then
+            gzip -9 -c "$GITHUB_WORKSPACE/artifacts/boot_myron.img" > "$GITHUB_WORKSPACE/artifacts/boot_myron.img.gz"
+            log "boot.img 重打包成功"
+          else
+            log "boot.img 大小不符，丢弃"
+            rm -f "$GITHUB_WORKSPACE/artifacts/boot_myron.img"
+          fi
+          set -e
 
-      - name: 产物与校验
-        run: |
-          cd "$HOME/kernel"
-          ls -lh out/arch/arm64/boot/Image
-          gzip -9 -c out/arch/arm64/boot/Image > "$GITHUB_WORKSPACE/Image.gz"
-          cp out/.config "$GITHUB_WORKSPACE/kernel.config"
-          echo "=== 版本串 ==="
-          strings -a out/arch/arm64/boot/Image | grep -m3 "Linux version 6.12" || true
-          echo "=== SUSFS 符号 ==="
-          strings -a out/arch/arm64/boot/Image | grep -c susfs || true
-          echo "=== KSU 符号 ==="
-          strings -a out/arch/arm64/boot/Image | grep -c kernelsu || true
-
-      - name: 上传产物
-        uses: actions/upload-artifact@v4
-        with:
-          name: myron-kernel
-          path: |
-            Image.gz
-            kernel.config
-          retention-days: 30
+          log "===== 发布 ====="
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "myron 内核 $TAG" \
+            --notes "release: ${STOCK_RELEASE}" >>"$LOG" 2>&1 || true
+          gh release upload "$TAG" "$GITHUB_WORKSPACE"/artifacts/* --repo "$GITHUB_REPOSITORY" --clobber >>"$LOG" 2>&1 || true
+          log "===== 完成 ====="
