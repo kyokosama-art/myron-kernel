@@ -195,7 +195,10 @@ jobs:
             # DEBUG_INFO 是被 choice 成员 select 的符号，必须显式打开 choice 成员
             echo "CONFIG_DEBUG_KERNEL=y"
             echo "# CONFIG_DEBUG_INFO_NONE is not set"
-            echo "CONFIG_DEBUG_INFO_DWARF5=y"
+            # elfutils 0.186（Ubuntu 22.04）无法解析 DWARF5 的新行表格式，
+            # gendwarfksyms 会报 invalid .debug_line，故降为 DWARF4
+            echo "CONFIG_DEBUG_INFO_DWARF4=y"
+            echo "# CONFIG_DEBUG_INFO_DWARF5 is not set"
             echo "CONFIG_DEBUG_INFO=y"
             # Ubuntu 22.04 的 libdw(0.186) 不支持 zstd 压缩的 DWARF 段，
             # gendwarfksyms 会报 "no debugging information"，因此不压缩
