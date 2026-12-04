@@ -127,6 +127,12 @@ jobs:
           log "原始版本: $(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) =' Makefile | tr '\n' ' ')"
           log "HEAD: $(git log --oneline -1)"
 
+          # UTS_RELEASE 有 64 字符上限；原厂版本串本身已 52 字符，
+          # 不能让 setlocalversion 再追加 -g<hash>-dirty
+          printf '#!/bin/sh\nexit 0\n' > scripts/setlocalversion
+          chmod +x scripts/setlocalversion
+          log "已中和 setlocalversion（防止追加 -g<hash>-dirty）"
+
           log "===== 4/8 KernelSU 内置 ====="
           if [ -n "${KSU_REF:-}" ]; then
             git clone --depth=1 -b "$KSU_REF" "https://github.com/$KSU_REPO" "$KDIR/KernelSU"
@@ -154,7 +160,22 @@ jobs:
             log "补丁: ${P:-NONE}"
             [ -n "$P" ] || { log "未找到 SUSFS 补丁"; exit 1; }
             patch -p1 --forward --no-backup-if-mismatch < "$P"
-            log "SUSFS 应用完成"
+            log "内核侧 SUSFS 补丁应用完成"
+
+            # KSU 侧补丁：必须打，否则没有 CONFIG_KSU_SUSFS 选项
+            KP="$RUNNER_TEMP/susfs/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch"
+            if [ -f "$KP" ]; then
+              log "应用 KSU 侧补丁: $KP"
+              ( cd "$KDIR/KernelSU" && patch -p1 --forward --no-backup-if-mismatch < "$KP" ) || log "KSU 侧补丁存在 hunk 失败"
+              REJ=$(find "$KDIR/KernelSU" -name '*.rej' 2>/dev/null | wc -l)
+              log "KSU 侧补丁 .rej 数量: $REJ"
+              find "$KDIR/KernelSU" -name '*.rej' 2>/dev/null | while read -r f; do
+                log "--- rej: $f"; head -15 "$f"
+              done
+              log "KSU Kconfig 中的 SUSFS 项: $(grep -c 'KSU_SUSFS' "$KDIR/KernelSU/kernel/Kconfig" || true)"
+            else
+              log "警告: 未找到 KSU 侧补丁 $KP"
+            fi
           fi
 
           log "===== 6/8 对齐原厂 release ====="
@@ -194,6 +215,14 @@ jobs:
           log "--- .config 头部 ---"
           head -5 out/.config || true
           grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; exit 1; }
+          if [ "$SKIP_SUSFS" != "true" ]; then
+            if grep -q '^CONFIG_KSU_SUSFS=y' out/.config; then
+              log "SUSFS 开关已生效 OK"
+            else
+              log "!!! SUSFS-NOT-ENABLED !!! CONFIG_KSU_SUSFS 未进入 .config"
+              grep -c 'KSU_SUSFS' out/.config || true
+            fi
+          fi
 
           log "===== 8/8 编译 ====="
           if make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image; then
