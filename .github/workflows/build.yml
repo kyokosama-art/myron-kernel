@@ -71,9 +71,26 @@ jobs:
           report() {
             code=$?
             log "===== 失败，退出码 $code ====="
+            esc() { sed 's/\r$//' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
             if [ -s "$LOG" ]; then
-              MSG=$(tail -n 100 "$LOG" | sed 's/\r$//' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}')
-              echo "::error title=build-failed-${code}::${MSG:0:60000}"
+              # 定位第一处真正的错误，取上下文
+              L=$(grep -nE '(^|[^a-z])error:|fatal error:|undefined reference|No rule to make target' "$LOG" | head -1 | cut -d: -f1)
+              if [ -n "${L:-}" ]; then
+                S=$(( L > 12 ? L - 12 : 1 )); E=$(( L + 40 ))
+                MSG=$(sed -n "${S},${E}p" "$LOG" | esc)
+                echo "::error title=first-error-line-${L}::${MSG:0:60000}"
+              fi
+              MSG2=$(tail -n 40 "$LOG" | esc)
+              echo "::error title=log-tail::${MSG2:0:60000}"
+            fi
+            # 完整日志上传为 release 资产（可匿名下载）
+            cp "$LOG" "$GITHUB_WORKSPACE/build.log" 2>/dev/null || true
+            if [ -n "${GH_TOKEN:-}" ] && [ -f "$GITHUB_WORKSPACE/build.log" ]; then
+              TAG="logs-${GITHUB_RUN_NUMBER}"
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "失败日志 $TAG" \
+                --notes "run ${GITHUB_RUN_NUMBER} 构建失败，附完整日志。" >/dev/null 2>&1 || true
+              gh release upload "$TAG" "$GITHUB_WORKSPACE/build.log#build.log" --repo "$GITHUB_REPOSITORY" --clobber >/dev/null 2>&1 || true
+              log "日志已上传: $TAG"
             fi
             exit $code
           }
