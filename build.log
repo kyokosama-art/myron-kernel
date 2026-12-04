@@ -1,0 +1,98 @@
+[17:17:29] 参数: ksu=SukiSU-Nova/SukiSU-Nova ref=default susfs=gki-android16-6.12 skip_susfs=false branch=android16-6.12
+[17:17:29] ===== 1/8 依赖 =====
+Preconfiguring packages ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 263453 files and directories currently installed.)
+Preparing to unpack .../libssl-dev_3.0.2-0ubuntu1.31_amd64.deb ...
+Unpacking libssl-dev:amd64 (3.0.2-0ubuntu1.31) over (3.0.2-0ubuntu1.30) ...
+Preparing to unpack .../libssl3_3.0.2-0ubuntu1.31_amd64.deb ...
+Unpacking libssl3:amd64 (3.0.2-0ubuntu1.31) over (3.0.2-0ubuntu1.30) ...
+Setting up libssl3:amd64 (3.0.2-0ubuntu1.31) ...
+(Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 263453 files and directories currently installed.)
+Preparing to unpack .../0-rsync_3.2.8-0ubuntu0.22.04.1_amd64.deb ...
+Unpacking rsync (3.2.8-0ubuntu0.22.04.1) over (3.2.7-0ubuntu0.22.04.7) ...
+Preparing to unpack .../1-ca-certificates_20261130ubuntu0.22.04.1_all.deb ...
+Unpacking ca-certificates (20261130ubuntu0.22.04.1) over (20260816ubuntu0.22.04.2) ...
+Selecting previously unselected package libelf-dev:amd64.
+Preparing to unpack .../2-libelf-dev_0.186-1ubuntu0.2_amd64.deb ...
+Unpacking libelf-dev:amd64 (0.186-1ubuntu0.2) ...
+Selecting previously unselected package libdw-dev:amd64.
+Preparing to unpack .../3-libdw-dev_0.186-1ubuntu0.2_amd64.deb ...
+Unpacking libdw-dev:amd64 (0.186-1ubuntu0.2) ...
+Selecting previously unselected package pahole.
+Preparing to unpack .../4-pahole_1.25-0ubuntu1~22.04.2_amd64.deb ...
+Unpacking pahole (1.25-0ubuntu1~22.04.2) ...
+Selecting previously unselected package dwarves.
+Preparing to unpack .../5-dwarves_1.25-0ubuntu1~22.04.2_all.deb ...
+Unpacking dwarves (1.25-0ubuntu1~22.04.2) ...
+Setting up ca-certificates (20261130ubuntu0.22.04.1) ...
+Setting up libssl-dev:amd64 (3.0.2-0ubuntu1.31) ...
+Setting up libelf-dev:amd64 (0.186-1ubuntu0.2) ...
+Setting up pahole (1.25-0ubuntu1~22.04.2) ...
+Setting up rsync (3.2.8-0ubuntu0.22.04.1) ...
+rsync.service is a disabled or a static unit not running, not starting it.
+Setting up libdw-dev:amd64 (0.186-1ubuntu0.2) ...
+Setting up dwarves (1.25-0ubuntu1~22.04.2) ...
+Processing triggers for man-db (2.10.2-1) ...
+Not building database; man-db/auto-update is not 'true'.
+Processing triggers for libc-bin (2.35-0ubuntu3.18) ...
+Processing triggers for ca-certificates (20261130ubuntu0.22.04.1) ...
+Updating certificates in /etc/ssl/certs...
+rehash: warning: skipping ca-certificates.crt,it does not contain exactly one certificate or CRL
+0 added, 8 removed; done.
+Running hooks in /etc/ca-certificates/update.d...
+/etc/ssl/certs/adoptium/cacerts successfully populated.
+Updating Mono key store
+Mono Certificate Store Sync - version 6.12.0.200
+Populate Mono certificate store from a concatenated list of certificates.
+Copyright 2002, 2003 Motus Technologies. Copyright 2004-2008 Novell. BSD licensed.
+
+Importing into legacy system store:
+I already trust 120, your new list has 112
+7 previously trusted certificates were removed.
+Certificate removed: C=BM, O=QuoVadis Limited, CN=QuoVadis Root CA 3 G3
+Certificate removed: C=BM, O=QuoVadis Limited, CN=QuoVadis Root CA 1 G3
+Certificate removed: C=US, OU=emSign PKI, O=eMudhra Inc, CN=emSign Root CA - C1
+Certificate removed: C=IN, OU=emSign PKI, O=eMudhra Technologies Limited, CN=emSign Root CA - G1
+Certificate removed: C=NO, O=Buypass AS-983163327, CN=Buypass Class 3 Root CA
+Certificate removed: C=NO, O=Buypass AS-983163327, CN=Buypass Class 2 Root CA
+Certificate removed: C=FR, O=Dhimyotis, OU=0002 48146308100036, CN=Certigna Root CA
+Import process completed.
+
+Importing into BTLS system store:
+I already trust 120, your new list has 112
+7 previously trusted certificates were removed.
+Certificate removed: C=FR, O=Dhimyotis, OU=0002 48146308100036, CN=Certigna Root CA
+Certificate removed: C=US, OU=emSign PKI, O=eMudhra Inc, CN=emSign Root CA - C1
+Certificate removed: C=NO, O=Buypass AS-983163327, CN=Buypass Class 3 Root CA
+Certificate removed: C=IN, OU=emSign PKI, O=eMudhra Technologies Limited, CN=emSign Root CA - G1
+Certificate removed: C=BM, O=QuoVadis Limited, CN=QuoVadis Root CA 3 G3
+Certificate removed: C=NO, O=Buypass AS-983163327, CN=Buypass Class 2 Root CA
+Certificate removed: C=BM, O=QuoVadis Limited, CN=QuoVadis Root CA 1 G3
+Import process completed.
+Done
+done.
+
+Running kernel seems to be up-to-date.
+
+Services to be restarted:
+ systemctl restart packagekit.service
+ systemctl restart php8.1-fpm.service
+ systemctl restart ssh.service
+ systemctl restart systemd-journald.service
+ /etc/needrestart/restart.d/systemd-manager
+ systemctl restart systemd-networkd.service
+ systemctl restart systemd-resolved.service
+ systemctl restart systemd-udevd.service
+
+Service restarts being deferred:
+ systemctl restart hosted-compute-agent.service
+ systemctl restart systemd-logind.service
+ systemctl restart user@1001.service
+ systemctl restart walinuxagent.service
+
+No containers need to be restarted.
+
+No user sessions are running outdated binaries.
+
+No VM guests are running outdated hypervisor (qemu) binaries on this host.
+[17:17:49] ===== 2/8 工具链 =====
