@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 300
     env:
       NEEDRESTART_MODE: a
@@ -195,10 +195,8 @@ jobs:
             # DEBUG_INFO 是被 choice 成员 select 的符号，必须显式打开 choice 成员
             echo "CONFIG_DEBUG_KERNEL=y"
             echo "# CONFIG_DEBUG_INFO_NONE is not set"
-            # elfutils 0.186（Ubuntu 22.04）无法解析 DWARF5 的新行表格式，
-            # gendwarfksyms 会报 invalid .debug_line，故降为 DWARF4
-            echo "CONFIG_DEBUG_INFO_DWARF4=y"
-            echo "# CONFIG_DEBUG_INFO_DWARF5 is not set"
+            echo "CONFIG_DEBUG_INFO_DWARF5=y"
+            echo "# CONFIG_DEBUG_INFO_DWARF4 is not set"
             echo "CONFIG_DEBUG_INFO=y"
             # Ubuntu 22.04 的 libdw(0.186) 不支持 zstd 压缩的 DWARF 段，
             # gendwarfksyms 会报 "no debugging information"，因此不压缩
@@ -208,6 +206,7 @@ jobs:
             echo "CONFIG_DEBUG_INFO_BTF_MODULES=y"
             echo "CONFIG_MODVERSIONS=y"
             echo "CONFIG_GENDWARFKSYMS=y"
+            echo "CONFIG_EXTENDED_MODVERSIONS=y"
             echo "CONFIG_KSU=y"
             if [ "$SKIP_SUSFS" != "true" ]; then
               echo "CONFIG_KSU_SUSFS=y"
