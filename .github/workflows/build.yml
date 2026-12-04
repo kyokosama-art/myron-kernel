@@ -197,7 +197,10 @@ jobs:
             echo "# CONFIG_DEBUG_INFO_NONE is not set"
             echo "CONFIG_DEBUG_INFO_DWARF5=y"
             echo "CONFIG_DEBUG_INFO=y"
-            echo "CONFIG_DEBUG_INFO_COMPRESSED_ZSTD=y"
+            # Ubuntu 22.04 的 libdw(0.186) 不支持 zstd 压缩的 DWARF 段，
+            # gendwarfksyms 会报 "no debugging information"，因此不压缩
+            echo "# CONFIG_DEBUG_INFO_COMPRESSED_ZSTD is not set"
+            echo "CONFIG_DEBUG_INFO_COMPRESSED_NONE=y"
             echo "CONFIG_DEBUG_INFO_BTF=y"
             echo "CONFIG_DEBUG_INFO_BTF_MODULES=y"
             echo "CONFIG_MODVERSIONS=y"
