@@ -39,6 +39,8 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 300
     env:
+      NEEDRESTART_MODE: a
+      DEBIAN_FRONTEND: noninteractive
       KSU_REPO: ${{ inputs.ksu_repo }}
       KSU_REF: ${{ inputs.ksu_ref }}
       SUSFS_REF: ${{ inputs.susfs_ref }}
@@ -56,11 +58,18 @@ jobs:
         with:
           token: ${{ github.token }}
 
+      - name: 缓存工具链
+        uses: actions/cache@v4
+        with:
+          path: ~/tc
+          key: clang-r536225-v1
+
       - name: 构建
         run: |
           set -Eeuo pipefail
           LOG="$GITHUB_WORKSPACE/build.log"; : > "$LOG"
-          KDIR="$RUNNER_TEMP/kernel"; TC="$RUNNER_TEMP/tc"; OUT="$KDIR/out"
+          exec >>"$LOG" 2>&1
+          KDIR="$RUNNER_TEMP/kernel"; TC="$HOME/tc"; OUT="$KDIR/out"
 
           KSU_REPO="${KSU_REPO:-SukiSU-Nova/SukiSU-Nova}"
           SUSFS_REF="${SUSFS_REF:-gki-android16-6.12}"
@@ -68,36 +77,61 @@ jobs:
           SKIP_SUSFS="${SKIP_SUSFS:-false}"
           STOCK_RELEASE="6.12.${STOCK_SUBLEVEL}${STOCK_LOCALVERSION}"
 
-          log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
+          log() { echo "[$(date -u +%H:%M:%S)] $*"; }
 
           log "参数: ksu=$KSU_REPO ref=${KSU_REF:-default} susfs=$SUSFS_REF skip_susfs=$SKIP_SUSFS branch=$KERNEL_BRANCH"
 
           log "===== 1/8 依赖 ====="
-          sudo apt-get update -qq >>"$LOG" 2>&1
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq \
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
             bc bison flex libssl-dev libelf-dev libdw-dev lz4 zstd cpio rsync \
-            xz-utils python3 git curl ca-certificates patch dwarves kmod >>"$LOG" 2>&1
+            xz-utils python3 git curl ca-certificates patch dwarves kmod
 
-          log "===== 2/8 工具链 ====="
+          log "===== 2/8 工具链 $CLANG_VER ====="
           mkdir -p "$TC"
-          curl -LSs "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz" | tar -xz -C "$TC"
+          if [ -x "$TC/bin/clang" ]; then
+            log "缓存命中，跳过下载"
+          else
+            URL="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz"
+            ok=0
+            for i in 1 2 3; do
+              log "下载尝试 $i: $URL"
+              if curl -fL --retry 3 --retry-delay 3 --retry-all-errors -m 900 -o "$RUNNER_TEMP/clang.tar.gz" "$URL"; then
+                log "下载完成 $(stat -c%s "$RUNNER_TEMP/clang.tar.gz") 字节"
+                if tar -xzf "$RUNNER_TEMP/clang.tar.gz" -C "$TC"; then ok=1; break; fi
+                log "解压失败"
+              else
+                log "下载失败 (curl exit $?)"
+              fi
+              sleep 10
+            done
+            if [ "$ok" != "1" ]; then
+              log "archive 端点不可用，改用 sparse clone"
+              rm -rf "$RUNNER_TEMP/pb"
+              git clone --depth=1 --filter=blob:none --sparse \
+                https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 "$RUNNER_TEMP/pb"
+              git -C "$RUNNER_TEMP/pb" sparse-checkout set "$CLANG_VER"
+              cp -a "$RUNNER_TEMP/pb/$CLANG_VER/." "$TC/"
+            fi
+          fi
           export PATH="$TC/bin:$PATH"
-          log "clang: $(clang --version | head -1)"
+          log "clang: $(clang --version 2>&1 | head -1)"
           for t in clang ld.lld llvm-strip llvm-ar pahole make; do
-            printf '%-12s %s\n' "$t" "$(command -v $t || echo MISSING)" | tee -a "$LOG"
+            printf '%-12s %s\n' "$t" "$(command -v $t || echo MISSING)"
           done
+          command -v clang >/dev/null || { log "clang 不可用"; exit 1; }
 
           log "===== 3/8 源码 ====="
-          git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$KDIR" >>"$LOG" 2>&1
+          git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$KDIR"
           cd "$KDIR"
           log "原始版本: $(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) =' Makefile | tr '\n' ' ')"
           log "HEAD: $(git log --oneline -1)"
 
           log "===== 4/8 KernelSU 内置 ====="
           if [ -n "${KSU_REF:-}" ]; then
-            git clone --depth=1 -b "$KSU_REF" "https://github.com/$KSU_REPO" "$KDIR/KernelSU" >>"$LOG" 2>&1
+            git clone --depth=1 -b "$KSU_REF" "https://github.com/$KSU_REPO" "$KDIR/KernelSU"
           else
-            git clone --depth=1 "https://github.com/$KSU_REPO" "$KDIR/KernelSU" >>"$LOG" 2>&1
+            git clone --depth=1 "https://github.com/$KSU_REPO" "$KDIR/KernelSU"
           fi
           log "KSU 仓库内容: $(ls "$KDIR/KernelSU" | tr '\n' ' ')"
           if [ -d "$KDIR/KernelSU/kernel" ]; then KSUDIR=../KernelSU/kernel; else KSUDIR=../KernelSU; fi
@@ -112,13 +146,14 @@ jobs:
             log "按要求跳过 SUSFS"
           else
             mkdir -p "$RUNNER_TEMP/susfs"
-            curl -LSs -o "$RUNNER_TEMP/susfs.tar.gz" "https://gitlab.com/simonpunk/susfs4ksu/-/archive/${SUSFS_REF}/susfs4ksu-${SUSFS_REF}.tar.gz"
+            curl -fL --retry 3 -m 300 -o "$RUNNER_TEMP/susfs.tar.gz" \
+              "https://gitlab.com/simonpunk/susfs4ksu/-/archive/${SUSFS_REF}/susfs4ksu-${SUSFS_REF}.tar.gz"
             tar -xzf "$RUNNER_TEMP/susfs.tar.gz" -C "$RUNNER_TEMP/susfs" --strip-components=1
             P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name "*add_susfs*${KERNEL_BRANCH}*.patch" | head -1)
             if [ -z "$P" ]; then P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name '*add_susfs*.patch' | head -1); fi
             log "补丁: ${P:-NONE}"
             [ -n "$P" ] || { log "未找到 SUSFS 补丁"; exit 1; }
-            patch -p1 --forward --no-backup-if-mismatch < "$P" >>"$LOG" 2>&1
+            patch -p1 --forward --no-backup-if-mismatch < "$P"
             log "SUSFS 应用完成"
           fi
 
@@ -128,9 +163,9 @@ jobs:
 
           log "===== 7/8 配置 ====="
           rm -rf "$OUT"
-          make ARCH=arm64 LLVM=1 O=out gki_defconfig >>"$LOG" 2>&1
+          make ARCH=arm64 LLVM=1 O=out gki_defconfig
           mkdir -p arch/arm64/configs/vendor
-          curl -LSs -o arch/arm64/configs/vendor/myron_GKI.config "$VENDOR_CFG_URL"
+          curl -fL --retry 3 -m 120 -o arch/arm64/configs/vendor/myron_GKI.config "$VENDOR_CFG_URL"
           log "vendor fragment: $(wc -l < arch/arm64/configs/vendor/myron_GKI.config) 行"
           cat arch/arm64/configs/vendor/myron_GKI.config >> out/.config
           {
@@ -150,22 +185,22 @@ jobs:
           } >> out/.config
           if [ -n "${EXTRA_CONFIG:-}" ]; then
             log "--- 追加自定义配置 ---"
-            echo "$EXTRA_CONFIG" | tee -a "$LOG"
+            echo "$EXTRA_CONFIG"
             echo "$EXTRA_CONFIG" >> out/.config
           fi
-          make ARCH=arm64 LLVM=1 O=out olddefconfig >>"$LOG" 2>&1
+          make ARCH=arm64 LLVM=1 O=out olddefconfig
           log "--- 生效项 ---"
-          grep -E '^(CONFIG_ARM64=|CONFIG_KSU=|CONFIG_KSU_SUSFS=|CONFIG_LOCALVERSION=|CONFIG_LTO|CONFIG_CFI_CLANG=|CONFIG_MODULES=|CONFIG_TRIM_UNUSED_KSYMS=)' out/.config | tee -a "$LOG" || true
+          grep -E '^(CONFIG_ARM64=|CONFIG_KSU=|CONFIG_KSU_SUSFS=|CONFIG_LOCALVERSION=|CONFIG_LTO|CONFIG_CFI_CLANG=|CONFIG_MODULES=|CONFIG_TRIM_UNUSED_KSYMS=)' out/.config || true
           log "--- .config 头部 ---"
-          head -5 out/.config | tee -a "$LOG" || true
+          head -5 out/.config || true
           grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; exit 1; }
 
           log "===== 8/8 编译 ====="
-          if make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image >>"$LOG" 2>&1; then
+          if make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image; then
             log "编译成功"
           else
             log "编译失败，用 V=1 -j1 复跑前 200 行定位"
-            timeout 300 make -j1 ARCH=arm64 LLVM=1 O=out Image V=1 2>&1 | head -200 >>"$LOG" || true
+            timeout 300 make -j1 ARCH=arm64 LLVM=1 O=out Image V=1 2>&1 | head -200 || true
             log "=== 复跑结束 ==="
             exit 1
           fi
@@ -183,17 +218,17 @@ jobs:
           log "===== 重打包 boot.img ====="
           set +e
           T="$RUNNER_TEMP/bt"; mkdir -p "$T"
-          git clone --depth=1 https://android.googlesource.com/platform/system/tools/mkbootimg "$T/mk" >>"$LOG" 2>&1
-          curl -LSs "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT" | base64 -d > "$T/avbtool.py"
-          curl -LSs "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa2048.pem?format=TEXT" | base64 -d > "$T/testkey.pem"
+          git clone --depth=1 https://android.googlesource.com/platform/system/tools/mkbootimg "$T/mk"
+          curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT" | base64 -d > "$T/avbtool.py"
+          curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa2048.pem?format=TEXT" | base64 -d > "$T/testkey.pem"
           gzip -9 -c "$OUT/arch/arm64/boot/Image" > "$GITHUB_WORKSPACE/artifacts/Image.gz"
           python3 "$T/mk/mkbootimg.py" --header_version 4 --pagesize 4096 \
             --kernel "$GITHUB_WORKSPACE/artifacts/Image.gz" --cmdline "" \
-            --output "$GITHUB_WORKSPACE/artifacts/boot_myron.img" >>"$LOG" 2>&1
+            --output "$GITHUB_WORKSPACE/artifacts/boot_myron.img"
           python3 "$T/avbtool.py" add_hash_footer \
             --image "$GITHUB_WORKSPACE/artifacts/boot_myron.img" \
             --partition_name boot --partition_size 100663296 \
-            --key "$T/testkey.pem" --algorithm SHA256_RSA2048 >>"$LOG" 2>&1
+            --key "$T/testkey.pem" --algorithm SHA256_RSA2048
           if [ "$(stat -c%s "$GITHUB_WORKSPACE/artifacts/boot_myron.img" 2>/dev/null)" = "100663296" ]; then
             gzip -9 -c "$GITHUB_WORKSPACE/artifacts/boot_myron.img" > "$GITHUB_WORKSPACE/artifacts/boot_myron.img.gz"
             log "boot.img 重打包成功"
@@ -206,8 +241,8 @@ jobs:
           log "===== 发布 ====="
           TAG="build-${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "myron 内核 $TAG" \
-            --notes "release: ${STOCK_RELEASE}" >>"$LOG" 2>&1 || true
-          gh release upload "$TAG" "$GITHUB_WORKSPACE"/artifacts/* --repo "$GITHUB_REPOSITORY" --clobber >>"$LOG" 2>&1 || true
+            --notes "release: ${STOCK_RELEASE}" || true
+          gh release upload "$TAG" "$GITHUB_WORKSPACE"/artifacts/* --repo "$GITHUB_REPOSITORY" --clobber || true
           log "===== 完成 ====="
 
       - name: 提交日志（无论成败）
@@ -215,7 +250,12 @@ jobs:
         run: |
           set -e
           if [ ! -f build.log ]; then echo "无日志"; exit 0; fi
-          wc -l build.log
+          SZ=$(stat -c%s build.log)
+          echo "日志 $SZ 字节"
+          if [ "$SZ" -gt 1000000 ]; then
+            tail -n 4000 build.log > build.log.trim && mv build.log.trim build.log
+            echo "已截尾至 $(stat -c%s build.log) 字节"
+          fi
           git config user.name "ci-bot"
           git config user.email "ci-bot@users.noreply.github.com"
           git add -f build.log
