@@ -191,6 +191,14 @@ jobs:
           cat arch/arm64/configs/vendor/myron_GKI.config >> out/.config
           {
             echo "CONFIG_LOCALVERSION=\"${STOCK_LOCALVERSION}\""
+            # gendwarfksyms 依赖 DWARF 生成模块符号 CRC，必须开调试信息（对齐原厂）
+            echo "CONFIG_DEBUG_INFO=y"
+            echo "CONFIG_DEBUG_INFO_DWARF5=y"
+            echo "CONFIG_DEBUG_INFO_COMPRESSED_ZSTD=y"
+            echo "CONFIG_DEBUG_INFO_BTF=y"
+            echo "CONFIG_DEBUG_INFO_BTF_MODULES=y"
+            echo "CONFIG_MODVERSIONS=y"
+            echo "CONFIG_GENDWARFKSYMS=y"
             echo "CONFIG_KSU=y"
             if [ "$SKIP_SUSFS" != "true" ]; then
               echo "CONFIG_KSU_SUSFS=y"
