@@ -140,12 +140,6 @@ jobs:
             git clone --depth=1 "https://github.com/$KSU_REPO" "$KDIR/KernelSU"
           fi
           log "KSU 仓库内容: $(ls "$KDIR/KernelSU" | tr '\n' ' ')"
-          if [ -d "$KDIR/KernelSU/kernel" ]; then KSUDIR=../KernelSU/kernel; else KSUDIR=../KernelSU; fi
-          log "KSU 内核目录: $KSUDIR"
-          ln -sfn "$KSUDIR" drivers/kernelsu
-          grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
-          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/^endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
-          log "KSU 文件: $(ls drivers/kernelsu | tr '\n' ' ' | head -c 200)"
 
           log "===== 5/8 SUSFS ====="
           if [ "$SKIP_SUSFS" = "true" ]; then
@@ -183,6 +177,16 @@ jobs:
               log "警告: 未找到 KSU 侧补丁 $KP"
             fi
           fi
+
+          log "===== 5.5 安装 KSU 到内核树 ====="
+          # 用真实目录而非符号链接：kbuild 对 symlink 解析 $(src) 会多一层 ..，
+          # 导致 -I 指向不存在的路径。include/uapi 是指向仓库根 uapi 的软链，需 -L 解引用
+          rm -rf drivers/kernelsu
+          cp -aL "$KDIR/KernelSU/kernel" drivers/kernelsu
+          log "KSU 文件: $(ls drivers/kernelsu | tr '\n' ' ' | head -c 200)"
+          log "include/uapi: $(ls drivers/kernelsu/include/uapi 2>/dev/null | tr '\n' ' ')"
+          grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
+          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/^endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
 
           log "===== 6/8 对齐原厂 release ====="
           sed -i "s/^SUBLEVEL = .*/SUBLEVEL = ${STOCK_SUBLEVEL}/" Makefile
