@@ -160,6 +160,12 @@ jobs:
             log "补丁: ${P:-NONE}"
             [ -n "$P" ] || { log "未找到 SUSFS 补丁"; exit 1; }
             patch -p1 --forward --no-backup-if-mismatch < "$P"
+            # 三个新增源文件不在 patch 内，需单独拷入（README 步骤 6）
+            cp "$RUNNER_TEMP/susfs/kernel_patches/fs/susfs.c" fs/susfs.c
+            cp "$RUNNER_TEMP/susfs/kernel_patches/include/linux/susfs.h" include/linux/susfs.h
+            cp "$RUNNER_TEMP/susfs/kernel_patches/include/linux/susfs_def.h" include/linux/susfs_def.h
+            log "已拷入 fs/susfs.c、include/linux/susfs.h、susfs_def.h"
+            log "fs/Makefile 中的 susfs 行: $(grep -n 'susfs' fs/Makefile | tr '\n' ' ')"
             log "内核侧 SUSFS 补丁应用完成"
 
             # KSU 侧补丁：必须打，否则没有 CONFIG_KSU_SUSFS 选项
