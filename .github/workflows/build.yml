@@ -191,9 +191,12 @@ jobs:
           cat arch/arm64/configs/vendor/myron_GKI.config >> out/.config
           {
             echo "CONFIG_LOCALVERSION=\"${STOCK_LOCALVERSION}\""
-            # gendwarfksyms 依赖 DWARF 生成模块符号 CRC，必须开调试信息（对齐原厂）
-            echo "CONFIG_DEBUG_INFO=y"
+            # gendwarfksyms 依赖 DWARF 生成模块符号 CRC。
+            # DEBUG_INFO 是被 choice 成员 select 的符号，必须显式打开 choice 成员
+            echo "CONFIG_DEBUG_KERNEL=y"
+            echo "# CONFIG_DEBUG_INFO_NONE is not set"
             echo "CONFIG_DEBUG_INFO_DWARF5=y"
+            echo "CONFIG_DEBUG_INFO=y"
             echo "CONFIG_DEBUG_INFO_COMPRESSED_ZSTD=y"
             echo "CONFIG_DEBUG_INFO_BTF=y"
             echo "CONFIG_DEBUG_INFO_BTF_MODULES=y"
@@ -222,6 +225,8 @@ jobs:
           grep -E '^(CONFIG_ARM64=|CONFIG_KSU=|CONFIG_KSU_SUSFS=|CONFIG_LOCALVERSION=|CONFIG_LTO|CONFIG_CFI_CLANG=|CONFIG_MODULES=|CONFIG_TRIM_UNUSED_KSYMS=)' out/.config || true
           log "--- .config 头部 ---"
           head -5 out/.config || true
+          log "--- DEBUG/符号版本 生效情况 ---"
+          grep -E 'DEBUG_INFO|DEBUG_KERNEL|GENDWARF|MODVERSIONS|^CONFIG_LTO|^CONFIG_CFI' out/.config || log "(无匹配)"
           grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; exit 1; }
           if [ "$SKIP_SUSFS" != "true" ]; then
             if grep -q '^CONFIG_KSU_SUSFS=y' out/.config; then
