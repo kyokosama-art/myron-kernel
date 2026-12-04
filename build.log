@@ -1,5 +1,5 @@
-[17:17:29] 参数: ksu=SukiSU-Nova/SukiSU-Nova ref=default susfs=gki-android16-6.12 skip_susfs=false branch=android16-6.12
-[17:17:29] ===== 1/8 依赖 =====
+[17:26:23] 参数: ksu=SukiSU-Nova/SukiSU-Nova ref=default susfs=gki-android16-6.12 skip_susfs=false branch=android16-6.12
+[17:26:23] ===== 1/8 依赖 =====
 Preconfiguring packages ...
 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 263453 files and directories currently installed.)
 Preparing to unpack .../libssl-dev_3.0.2-0ubuntu1.31_amd64.deb ...
@@ -95,4 +95,1348 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-[17:17:49] ===== 2/8 工具链 =====
+[17:26:37] ===== 2/8 工具链 clang-r536225 =====
+[17:26:37] 下载尝试 1: https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/clang-r536225.tar.gz
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  776k    0  776k    0     0   954k      0 --:--:-- --:--:-- --:--:--  953k100 4099k    0 4099k    0     0  2174k      0 --:--:--  0:00:01 --:--:-- 2173k100 9379k    0 9379k    0     0  3334k      0 --:--:--  0:00:02 --:--:-- 3333k100 12.5M    0 12.5M    0     0  3362k      0 --:--:--  0:00:03 --:--:-- 3361k100 19.0M    0 19.0M    0     0  4004k      0 --:--:--  0:00:04 --:--:-- 4004k100 21.7M    0 21.7M    0     0  3748k      0 --:--:--  0:00:05 --:--:-- 4193k100 27.8M    0 27.8M    0     0  3978k      0 --:--:--  0:00:07 --:--:-- 4621k100 31.0M    0 31.0M    0     0  4068k      0 --:--:--  0:00:07 --:--:-- 4481k100 33.0M    0 33.0M    0     0  3843k      0 --:--:--  0:00:08 --:--:-- 4210k100 39.5M    0 39.5M    0     0  4126k      0 --:--:--  0:00:09 --:--:-- 4245k100 43.5M    0 43.5M    0     0  4067k      0 --:--:--  0:00:10 --:--:-- 4444k100 48.3M    0 48.3M    0     0  4186k      0 --:--:--  0:00:11 --:--:-- 4508k100 53.7M    0 53.7M    0     0  4184k      0 --:--:--  0:00:13 --:--:-- 4354k100 56.5M    0 56.5M    0     0  4182k      0 --:--:--  0:00:13 --:--:-- 4777k100 59.0M    0 59.0M    0     0  4068k      0 --:--:--  0:00:14 --:--:-- 3957k100 65.9M    0 65.9M    0     0  4271k      0 --:--:--  0:00:15 --:--:-- 4732k100 69.7M    0 69.7M    0     0  4247k      0 --:--:--  0:00:16 --:--:-- 4391k100 76.5M    0 76.5M    0     0  4397k      0 --:--:--  0:00:17 --:--:-- 5000k100 81.3M    0 81.3M    0     0  4430k      0 --:--:--  0:00:18 --:--:-- 5119k100 86.4M    0 86.4M    0     0  4455k      0 --:--:--  0:00:19 --:--:-- 5604k100 93.0M    0 93.0M    0     0  4575k      0 --:--:--  0:00:20 --:--:-- 5534k100 98.8M    0 98.8M    0     0  4630k      0 --:--:--  0:00:21 --:--:-- 5907k100  105M    0  105M    0     0  4715k      0 --:--:--  0:00:22 --:--:-- 5845k100  108M    0  108M    0     0  4656k      0 --:--:--  0:00:23 --:--:-- 5509k100  111M    0  111M    0     0  4609k      0 --:--:--  0:00:24 --:--:-- 5227k100  114M    0  114M    0     0  4548k      0 --:--:--  0:00:25 --:--:-- 4437k100  121M    0  121M    0     0  4605k      0 --:--:--  0:00:26 --:--:-- 4498k100  125M    0  125M    0     0  4634k      0 --:--:--  0:00:27 --:--:-- 4265k100  129M    0  129M    0     0  4617k      0 --:--:--  0:00:28 --:--:-- 4432k100  136M    0  136M    0     0  4678k      0 --:--:--  0:00:29 --:--:-- 5019k100  139M    0  139M    0     0  4609k      0 --:--:--  0:00:31 --:--:-- 4909k100  144M    0  144M    0     0  4648k      0 --:--:--  0:00:31 --:--:-- 4885k100  148M    0  148M    0     0  4635k      0 --:--:--  0:00:32 --:--:-- 4640k100  153M    0  153M    0     0  4649k      0 --:--:--  0:00:33 --:--:-- 4832k100  156M    0  156M    0     0  4605k      0 --:--:--  0:00:34 --:--:-- 4174k100  159M    0  159M    0     0  4572k      0 --:--:--  0:00:35 --:--:-- 4329k100  161M    0  161M    0     0  4472k      0 --:--:--  0:00:36 --:--:-- 3383k100  161M    0  161M    0     0  4354k      0 --:--:--  0:00:37 --:--:-- 2567k100  161M    0  161M    0     0  4242k      0 --:--:--  0:00:38 --:--:-- 1531k100  161M    0  161M    0     0  4165k      0 --:--:--  0:00:39 --:--:-- 1081k100  168M    0  168M    0     0  4216k      0 --:--:--  0:00:40 --:--:-- 1669k100  173M    0  173M    0     0  4250k      0 --:--:--  0:00:41 --:--:-- 2557k100  180M    0  180M    0     0  4311k      0 --:--:--  0:00:42 --:--:-- 3970k100  186M    0  186M    0     0  4370k      0 --:--:--  0:00:43 --:--:-- 5393k100  193M    0  193M    0     0  4423k      0 --:--:--  0:00:44 --:--:-- 6475k100  198M    0  198M    0     0  4430k      0 --:--:--  0:00:45 --:--:-- 6178k100  203M    0  203M    0     0  4454k      0 --:--:--  0:00:46 --:--:-- 6161k100  209M    0  209M    0     0  4495k      0 --:--:--  0:00:47 --:--:-- 6073k100  214M    0  214M    0     0  4427k      0 --:--:--  0:00:49 --:--:-- 4854k100  214M    0  214M    0     0  4339k      0 --:--:--  0:00:50 --:--:-- 3699k100  214M    0  214M    0     0  4321k      0 --:--:--  0:00:50 --:--:-- 3333k100  221M    0  221M    0     0  4373k      0 --:--:--  0:00:51 --:--:-- 3616k100  226M    0  226M    0     0  4393k      0 --:--:--  0:00:52 --:--:-- 3416k100  232M    0  232M    0     0  4432k      0 --:--:--  0:00:53 --:--:-- 4492k100  239M    0  239M    0     0  4472k      0 --:--:--  0:00:54 --:--:-- 6086k100  243M    0  243M    0     0  4459k      0 --:--:--  0:00:55 --:--:-- 5871k100  243M    0  243M    0     0  4384k      0 --:--:--  0:00:56 --:--:-- 4498k100  243M    0  243M    0     0  4319k      0 --:--:--  0:00:57 --:--:-- 3533k100  250M    0  250M    0     0  4360k      0 --:--:--  0:00:58 --:--:-- 3587k100  257M    0  257M    0     0  4400k      0 --:--:--  0:00:59 --:--:-- 3616k100  263M    0  263M    0     0  4436k      0 --:--:--  0:01:00 --:--:-- 4182k100  267M    0  267M    0     0  4433k      0 --:--:--  0:01:01 --:--:-- 4996k100  272M    0  272M    0     0  4386k      0 --:--:--  0:01:03 --:--:-- 5048k100  272M    0  272M    0     0  4354k      0 --:--:--  0:01:04 --:--:-- 4284k100  276M    0  276M    0     0  4366k      0 --:--:--  0:01:04 --:--:-- 3957k100  280M    0  280M    0     0  4371k      0 --:--:--  0:01:05 --:--:-- 3580k100  287M    0  287M    0     0  4412k      0 --:--:--  0:01:06 --:--:-- 4147k100  290M    0  290M    0     0  4361k      0 --:--:--  0:01:08 --:--:-- 4005k100  292M    0  292M    0     0  4348k      0 --:--:--  0:01:08 --:--:-- 4263k100  298M    0  298M    0     0  4378k      0 --:--:--  0:01:09 --:--:-- 4531k100  304M    0  304M    0     0  4398k      0 --:--:--  0:01:10 --:--:-- 4757k100  306M    0  306M    0     0  4347k      0 --:--:--  0:01:12 --:--:-- 3544k100  306M    0  306M    0     0  4288k      0 --:--:--  0:01:13 --:--:-- 3285k100  309M    0  309M    0     0  4288k      0 --:--:--  0:01:13 --:--:-- 3468k100  314M    0  314M    0     0  4305k      0 --:--:--  0:01:14 --:--:-- 3289k100  321M    0  321M    0     0  4340k      0 --:--:--  0:01:15 --:--:-- 3516k100  321M    0  321M    0     0  4285k      0 --:--:--  0:01:16 --:--:-- 3338k100  324M    0  324M    0     0  4272k      0 --:--:--  0:01:17 --:--:-- 4019k100  329M    0  329M    0     0  4274k      0 --:--:--  0:01:18 --:--:-- 4078k100  334M    0  334M    0     0  4291k      0 --:--:--  0:01:19 --:--:-- 4084k100  340M    0  340M    0     0  4317k      0 --:--:--  0:01:20 --:--:-- 3964k100  344M    0  344M    0     0  4313k      0 --:--:--  0:01:21 --:--:-- 4749k100  347M    0  347M    0     0  4293k      0 --:--:--  0:01:22 --:--:-- 4621k100  351M    0  351M    0     0  4247k      0 --:--:--  0:01:24 --:--:-- 3868k100  351M    0  351M    0     0  4248k      0 --:--:--  0:01:24 --:--:-- 3566k100  356M    0  356M    0     0  4259k      0 --:--:--  0:01:25 --:--:-- 3330k100  363M    0  363M    0     0  4283k      0 --:--:--  0:01:26 --:--:-- 3789k100  367M    0  367M    0     0  4286k      0 --:--:--  0:01:27 --:--:-- 4176k100  371M    0  371M    0     0  4281k      0 --:--:--  0:01:28 --:--:-- 4983k100  374M    0  374M    0     0  4269k      0 --:--:--  0:01:29 --:--:-- 4611k100  377M    0  377M    0     0  4256k      0 --:--:--  0:01:30 --:--:-- 4193k100  381M    0  381M    0     0  4231k      0 --:--:--  0:01:32 --:--:-- 3411k100  384M    0  384M    0     0  4239k      0 --:--:--  0:01:32 --:--:-- 3411k100  390M    0  390M    0     0  4257k      0 --:--:--  0:01:33 --:--:-- 3830k100  396M    0  396M    0     0  4262k      0 --:--:--  0:01:35 --:--:-- 4146k100  399M    0  399M    0     0  4269k      0 --:--:--  0:01:35 --:--:-- 4523k100  404M    0  404M    0     0  4268k      0 --:--:--  0:01:36 --:--:-- 5002k100  407M    0  407M    0     0  4258k      0 --:--:--  0:01:38 --:--:-- 4589k100  410M    0  410M    0     0  4249k      0 --:--:--  0:01:38 --:--:-- 4092k100  414M    0  414M    0     0  4248k      0 --:--:--  0:01:39 --:--:-- 3965k100  417M    0  417M    0     0  4235k      0 --:--:--  0:01:40 --:--:-- 3587k100  420M    0  420M    0     0  4228k      0 --:--:--  0:01:41 --:--:-- 3448k100  424M    0  424M    0     0  4225k      0 --:--:--  0:01:42 --:--:-- 3546k100  427M    0  427M    0     0  4218k      0 --:--:--  0:01:43 --:--:-- 3619k100  430M    0  430M    0     0  4203k      0 --:--:--  0:01:44 --:--:-- 3336k100  433M    0  433M    0     0  4197k      0 --:--:--  0:01:45 --:--:-- 3420k100  437M    0  437M    0     0  4192k      0 --:--:--  0:01:46 --:--:-- 3446k100  439M    0  439M    0     0  4174k      0 --:--:--  0:01:47 --:--:-- 3134k100  442M    0  442M    0     0  4158k      0 --:--:--  0:01:48 --:--:-- 2953k100  445M    0  445M    0     0  4150k      0 --:--:--  0:01:49 --:--:-- 2989k100  447M    0  447M    0     0  4134k      0 --:--:--  0:01:50 --:--:-- 2812k100  450M    0  450M    0     0  4123k      0 --:--:--  0:01:51 --:--:-- 2635k100  451M    0  451M    0     0  4101k      0 --:--:--  0:01:52 --:--:-- 2521k100  453M    0  453M    0     0  4076k      0 --:--:--  0:01:53 --:--:-- 2218k100  454M    0  454M    0     0  4044k      0 --:--:--  0:01:55 --:--:-- 1823k100  456M    0  456M    0     0  4034k      0 --:--:--  0:01:55 --:--:-- 1839k100  457M    0  457M    0     0  4010k      0 --:--:--  0:01:56 --:--:-- 1546k100  459M    0  459M    0     0  3995k      0 --:--:--  0:01:57 --:--:-- 1614k100  462M    0  462M    0     0  3979k      0 --:--:--  0:01:58 --:--:-- 1839k100  465M    0  465M    0     0  3977k      0 --:--:--  0:01:59 --:--:-- 2368k100  466M    0  466M    0     0  3946k      0 --:--:--  0:02:01 --:--:-- 2011k100  469M    0  469M    0     0  3938k      0 --:--:--  0:02:01 --:--:-- 2270k100  471M    0  471M    0     0  3927k      0 --:--:--  0:02:02 --:--:-- 2319k100  472M    0  472M    0     0  3908k      0 --:--:--  0:02:03 --:--:-- 2166k100  474M    0  474M    0     0  3889k      0 --:--:--  0:02:04 --:--:-- 1820k100  474M    0  474M    0     0  3865k      0 --:--:--  0:02:05 --:--:-- 1772k100  476M    0  476M    0     0  3849k      0 --:--:--  0:02:06 --:--:-- 1608k100  478M    0  478M    0     0  3836k      0 --:--:--  0:02:07 --:--:-- 1609k100  480M    0  480M    0     0  3813k      0 --:--:--  0:02:08 --:--:-- 1549k100  481M    0  481M    0     0  3796k      0 --:--:--  0:02:09 --:--:-- 1408k100  484M    0  484M    0     0  3790k      0 --:--:--  0:02:10 --:--:-- 1908k100  486M    0  486M    0     0  3780k      0 --:--:--  0:02:11 --:--:-- 2039k100  488M    0  488M    0     0  3766k      0 --:--:--  0:02:12 --:--:-- 1958k100  492M    0  492M    0     0  3771k      0 --:--:--  0:02:13 --:--:-- 2625k100  495M    0  495M    0     0  3763k      0 --:--:--  0:02:14 --:--:-- 2930k100  498M    0  498M    0     0  3759k      0 --:--:--  0:02:15 --:--:-- 2949k100  500M    0  500M    0     0  3743k      0 --:--:--  0:02:16 --:--:-- 2761k100  504M    0  504M    0     0  3745k      0 --:--:--  0:02:17 --:--:-- 3208k100  506M    0  506M    0     0  3735k      0 --:--:--  0:02:18 --:--:-- 2810k100  508M    0  508M    0     0  3723k      0 --:--:--  0:02:19 --:--:-- 2631k100  511M    0  511M    0     0  3722k      0 --:--:--  0:02:20 --:--:-- 2704k100  515M    0  515M    0     0  3720k      0 --:--:--  0:02:21 --:--:-- 3075k100  517M    0  517M    0     0  3712k      0 --:--:--  0:02:22 --:--:-- 2780k100  520M    0  520M    0     0  3708k      0 --:--:--  0:02:23 --:--:-- 2930k100  522M    0  522M    0     0  3692k      0 --:--:--  0:02:24 --:--:-- 2837k100  524M    0  524M    0     0  3683k      0 --:--:--  0:02:25 --:--:-- 2588k100  528M    0  528M    0     0  3685k      0 --:--:--  0:02:26 --:--:-- 2707k100  531M    0  531M    0     0  3675k      0 --:--:--  0:02:27 --:--:-- 2658k100  533M    0  533M    0     0  3667k      0 --:--:--  0:02:28 --:--:-- 2502k100  538M    0  538M    0     0  3678k      0 --:--:--  0:02:29 --:--:-- 3262k100  540M    0  540M    0     0  3667k      0 --:--:--  0:02:30 --:--:-- 3210k100  542M    0  542M    0     0  3654k      0 --:--:--  0:02:32 --:--:-- 2785k100  544M    0  544M    0     0  3647k      0 --:--:--  0:02:32 --:--:-- 2824k100  547M    0  547M    0     0  3642k      0 --:--:--  0:02:33 --:--:-- 2890k100  549M    0  549M    0     0  3633k      0 --:--:--  0:02:34 --:--:-- 2274k100  550M    0  550M    0     0  3616k      0 --:--:--  0:02:35 --:--:-- 2081k100  553M    0  553M    0     0  3611k      0 --:--:--  0:02:36 --:--:-- 2223k100  555M    0  555M    0     0  3605k      0 --:--:--  0:02:37 --:--:-- 2283k100  557M    0  557M    0     0  3591k      0 --:--:--  0:02:38 --:--:-- 2019k100  558M    0  558M    0     0  3581k      0 --:--:--  0:02:39 --:--:-- 1984k100  561M    0  561M    0     0  3574k      0 --:--:--  0:02:40 --:--:-- 2275k100  564M    0  564M    0     0  3573k      0 --:--:--  0:02:41 --:--:-- 2398k100  566M    0  566M    0     0  3556k      0 --:--:--  0:02:43 --:--:-- 2091k100  568M    0  568M    0     0  3550k      0 --:--:--  0:02:43 --:--:-- 2265k100  570M    0  570M    0     0  3545k      0 --:--:--  0:02:44 --:--:-- 2415k100  572M    0  572M    0     0  3534k      0 --:--:--  0:02:45 --:--:-- 2219k100  574M    0  574M    0     0  3523k      0 --:--:--  0:02:46 --:--:-- 1905k100  575M    0  575M    0     0  3513k      0 --:--:--  0:02:47 --:--:-- 2031k100  579M    0  579M    0     0  3512k      0 --:--:--  0:02:48 --:--:-- 2269k100  581M    0  581M    0     0  3506k      0 --:--:--  0:02:49 --:--:-- 2205k100  583M    0  583M    0     0  3497k      0 --:--:--  0:02:50 --:--:-- 2286k100  585M    0  585M    0     0  3485k      0 --:--:--  0:02:52 --:--:-- 2244k100  587M    0  587M    0     0  3480k      0 --:--:--  0:02:52 --:--:-- 2355k100  589M    0  589M    0     0  3474k      0 --:--:--  0:02:53 --:--:-- 2184k100  592M    0  592M    0     0  3472k      0 --:--:--  0:02:54 --:--:-- 2296k100  596M    0  596M    0     0  3471k      0 --:--:--  0:02:55 --:--:-- 2583k100  600M    0  600M    0     0  3476k      0 --:--:--  0:02:56 --:--:-- 3165k100  602M    0  602M    0     0  3472k      0 --:--:--  0:02:57 --:--:-- 3194k100  607M    0  607M    0     0  3474k      0 --:--:--  0:02:58 --:--:-- 3481k100  609M    0  609M    0     0  3471k      0 --:--:--  0:02:59 --:--:-- 3458k100  612M    0  612M    0     0  3468k      0 --:--:--  0:03:00 --:--:-- 3365k100  614M    0  614M    0     0  3463k      0 --:--:--  0:03:01 --:--:-- 3012k100  618M    0  618M    0     0  3466k      0 --:--:--  0:03:02 --:--:-- 3244k100  622M    0  622M    0     0  3469k      0 --:--:--  0:03:03 --:--:-- 3285k100  626M    0  626M    0     0  3468k      0 --:--:--  0:03:04 --:--:-- 3360k100  630M    0  630M    0     0  3473k      0 --:--:--  0:03:05 --:--:-- 3634k100  632M    0  632M    0     0  3466k      0 --:--:--  0:03:06 --:--:-- 3554k100  634M    0  634M    0     0  3458k      0 --:--:--  0:03:07 --:--:-- 3198k100  637M    0  637M    0     0  3454k      0 --:--:--  0:03:08 --:--:-- 2902k100  639M    0  639M    0     0  3448k      0 --:--:--  0:03:09 --:--:-- 2717k100  643M    0  643M    0     0  3450k      0 --:--:--  0:03:10 --:--:-- 2619k100  645M    0  645M    0     0  3445k      0 --:--:--  0:03:11 --:--:-- 2637k100  647M    0  647M    0     0  3436k      0 --:--:--  0:03:12 --:--:-- 2580k100  651M    0  651M    0     0  3439k      0 --:--:--  0:03:13 --:--:-- 2877k100  654M    0  654M    0     0  3441k      0 --:--:--  0:03:14 --:--:-- 3171k100  659M    0  659M    0     0  3446k      0 --:--:--  0:03:15 --:--:-- 3292k100  661M    0  661M    0     0  3436k      0 --:--:--  0:03:17 --:--:-- 3136k100  663M    0  663M    0     0  3436k      0 --:--:--  0:03:17 --:--:-- 3454k100  664M    0  664M    0     0  3417k      0 --:--:--  0:03:19 --:--:-- 2597k100  664M    0  664M    0     0  3400k      0 --:--:--  0:03:20 --:--:-- 1885k100  666M    0  666M    0     0  3398k      0 --:--:--  0:03:20 --:--:-- 1513k100  671M    0  671M    0     0  3404k      0 --:--:--  0:03:21 --:--:-- 2063k100  675M    0  675M    0     0  3410k      0 --:--:--  0:03:22 --:--:-- 2379k100  679M    0  679M    0     0  3412k      0 --:--:--  0:03:24 --:--:-- 3199k100  684M    0  684M    0     0  3421k      0 --:--:--  0:03:24 --:--:-- 4332k100  690M    0  690M    0     0  3434k      0 --:--:--  0:03:25 --:--:-- 4852k100  695M    0  695M    0     0  3439k      0 --:--:--  0:03:26 --:--:-- 4809k100  697M    0  697M    0     0  3437k      0 --:--:--  0:03:27 --:--:-- 4544k100  700M    0  700M    0     0  3424k      0 --:--:--  0:03:29 --:--:-- 3885k100  700M    0  700M    0     0  3414k      0 --:--:--  0:03:30 --:--:-- 3147k100  705M    0  705M    0     0  3425k      0 --:--:--  0:03:30 --:--:-- 3061k100  711M    0  711M    0     0  3440k      0 --:--:--  0:03:31 --:--:-- 3460k100  715M    0  715M    0     0  3442k      0 --:--:--  0:03:32 --:--:-- 3640k100  720M    0  720M    0     0  3452k      0 --:--:--  0:03:33 --:--:-- 4777k100  726M    0  726M    0     0  3462k      0 --:--:--  0:03:34 --:--:-- 5545k100  728M    0  728M    0     0  3449k      0 --:--:--  0:03:36 --:--:-- 4371k100  728M    0  728M    0     0  3433k      0 --:--:--  0:03:37 --:--:-- 3170k100  728M    0  728M    0     0  3417k      0 --:--:--  0:03:38 --:--:-- 2439k100  729M    0  729M    0     0  3414k      0 --:--:--  0:03:38 --:--:-- 1782k100  735M    0  735M    0     0  3424k      0 --:--:--  0:03:39 --:--:-- 1796k100  741M    0  741M    0     0  3437k      0 --:--:--  0:03:40 --:--:-- 2881k100  747M    0  747M    0     0  3448k      0 --:--:--  0:03:41 --:--:-- 4155k100  752M    0  752M    0     0  3457k      0 --:--:--  0:03:42 --:--:-- 5389k100  759M    0  759M    0     0  3473k      0 --:--:--  0:03:43 --:--:-- 6072k100  766M    0  766M    0     0  3490k      0 --:--:--  0:03:44 --:--:-- 6382k100  770M    0  770M    0     0  3491k      0 --:--:--  0:03:45 --:--:-- 5889k100  776M    0  776M    0     0  3506k      0 --:--:--  0:03:46 --:--:-- 6151k100  782M    0  782M    0     0  3516k      0 --:--:--  0:03:47 --:--:-- 6117k100  785M    0  785M    0     0  3505k      0 --:--:--  0:03:49 --:--:-- 4829k100  785M    0  785M    0     0  3493k      0 --:--:--  0:03:50 --:--:-- 3634k100  789M    0  789M    0     0  3502k      0 --:--:--  0:03:50 --:--:-- 3995k100  793M    0  793M    0     0  3505k      0 --:--:--  0:03:51 --:--:-- 3461k100  799M    0  799M    0     0  3518k      0 --:--:--  0:03:52 --:--:-- 3602k100  806M    0  806M    0     0  3530k      0 --:--:--  0:03:53 --:--:-- 4775k100  812M    0  812M    0     0  3543k      0 --:--:--  0:03:54 --:--:-- 5973k100  815M    0  815M    0     0  3541k      0 --:--:--  0:03:55 --:--:-- 5347k100  820M    0  820M    0     0  3543k      0 --:--:--  0:03:57 --:--:-- 5255k100  820M    0  820M    0     0  3529k      0 --:--:--  0:03:58 --:--:-- 4025k100  820M    0  820M    0     0  3517k      0 --:--:--  0:03:58 --:--:-- 2909k100  825M    0  825M    0     0  3525k      0 --:--:--  0:03:59 --:--:-- 2701k100  831M    0  831M    0     0  3534k      0 --:--:--  0:04:00 --:--:-- 3168k100  834M    0  834M    0     0  3534k      0 --:--:--  0:04:01 --:--:-- 3097k100  840M    0  840M    0     0  3542k      0 --:--:--  0:04:02 --:--:-- 4217k100  845M    0  845M    0     0  3552k      0 --:--:--  0:04:03 --:--:-- 5239k100  848M    0  848M    0     0  3549k      0 --:--:--  0:04:04 --:--:-- 4671k100  854M    0  854M    0     0  3557k      0 --:--:--  0:04:05 --:--:-- 4700k100  860M    0  860M    0     0  3568k      0 --:--:--  0:04:06 --:--:-- 5219k100  864M    0  864M    0     0  3573k      0 --:--:--  0:04:07 --:--:-- 5091k100  869M    0  869M    0     0  3576k      0 --:--:--  0:04:08 --:--:-- 4765k100  870M    0  870M    0     0  3570k      0 --:--:--  0:04:09 --:--:-- 4595k100  872M    0  872M    0     0  3560k      0 --:--:--  0:04:10 --:--:-- 3668k100  876M    0  876M    0     0  3563k      0 --:--:--  0:04:11 --:--:-- 3281k100  884M    0  884M    0     0  3583k      0 --:--:--  0:04:12 --:--:-- 4035k100  890M    0  890M    0     0  3585k      0 --:--:--  0:04:14 --:--:-- 3980k100  891M    0  891M    0     0  3583k      0 --:--:--  0:04:14 --:--:-- 4236k100  897M    0  897M    0     0  3591k      0 --:--:--  0:04:15 --:--:-- 5217k100  902M    0  902M    0     0  3596k      0 --:--:--  0:04:16 --:--:-- 5305k100  905M    0  905M    0     0  3597k      0 --:--:--  0:04:17 --:--:-- 4350k100  911M    0  911M    0     0  3604k      0 --:--:--  0:04:18 --:--:-- 4692k100  916M    0  916M    0     0  3611k      0 --:--:--  0:04:19 --:--:-- 5034k100  919M    0  919M    0     0  3610k      0 --:--:--  0:04:20 --:--:-- 4584k100  924M    0  924M    0     0  3617k      0 --:--:--  0:04:21 --:--:-- 4645k100  928M    0  928M    0     0  3617k      0 --:--:--  0:04:22 --:--:-- 4626k100  933M    0  933M    0     0  3625k      0 --:--:--  0:04:23 --:--:-- 4681k100  938M    0  938M    0     0  3628k      0 --:--:--  0:04:24 --:--:-- 4501k100  942M    0  942M    0     0  3628k      0 --:--:--  0:04:25 --:--:-- 4599k100  942M    0  942M    0     0  3617k      0 --:--:--  0:04:26 --:--:-- 3640k100  948M    0  948M    0     0  3627k      0 --:--:--  0:04:27 --:--:-- 4128k100  954M    0  954M    0     0  3634k      0 --:--:--  0:04:28 --:--:-- 4139k100  958M    0  958M    0     0  3626k      0 --:--:--  0:04:30 --:--:-- 3562k100  959M    0  959M    0     0  3629k      0 --:--:--  0:04:30 --:--:-- 3656k100  963M    0  963M    0     0  3629k      0 --:--:--  0:04:31 --:--:-- 4297k100  968M    0  968M    0     0  3634k      0 --:--:--  0:04:32 --:--:-- 4043k100  972M    0  972M    0     0  3635k      0 --:--:--  0:04:33 --:--:-- 3670k100  973M    0  973M    0     0  3622k      0 --:--:--  0:04:35 --:--:-- 3399k100  976M    0  976M    0     0  3623k      0 --:--:--  0:04:35 --:--:-- 3324k100  981M    0  981M    0     0  3629k      0 --:--:--  0:04:36 --:--:-- 3594k100  985M    0  985M    0     0  3633k      0 --:--:--  0:04:37 --:--:-- 3555k100  989M    0  989M    0     0  3633k      0 --:--:--  0:04:38 --:--:-- 3544k100  992M    0  992M    0     0  3630k      0 --:--:--  0:04:39 --:--:-- 4094k100  994M    0  994M    0     0  3628k      0 --:--:--  0:04:40 --:--:-- 3852k100  997M    0  997M    0     0  3623k      0 --:--:--  0:04:41 --:--:-- 3329k100 1000M    0 1000M    0     0  3622k      0 --:--:--  0:04:42 --:--:-- 3013k100 1003M    0 1003M    0     0  3622k      0 --:--:--  0:04:43 --:--:-- 2973k100 1006M    0 1006M    0     0  3620k      0 --:--:--  0:04:44 --:--:-- 3028k100 1009M    0 1009M    0     0  3617k      0 --:--:--  0:04:45 --:--:-- 3007k100 1011M    0 1011M    0     0  3612k      0 --:--:--  0:04:46 --:--:-- 2978k100 1013M    0 1013M    0     0  3607k      0 --:--:--  0:04:47 --:--:-- 2776k100 1015M    0 1015M    0     0  3599k      0 --:--:--  0:04:48 --:--:-- 2296k100 1017M    0 1017M    0     0  3593k      0 --:--:--  0:04:49 --:--:-- 2057k100 1019M    0 1019M    0     0  3591k      0 --:--:--  0:04:50 --:--:-- 2094k100 1023M    0 1023M    0     0  3591k      0 --:--:--  0:04:51 --:--:-- 2364k100 1026M    0 1026M    0     0  3591k      0 --:--:--  0:04:52 --:--:-- 2657k100 1028M    0 1028M    0     0  3584k      0 --:--:--  0:04:53 --:--:-- 2738k100 1032M    0 1032M    0     0  3584k      0 --:--:--  0:04:54 --:--:-- 3110k100 1034M    0 1034M    0     0  3580k      0 --:--:--  0:04:55 --:--:-- 2944k100 1040M    0 1040M    0     0  3591k      0 --:--:--  0:04:56 --:--:-- 3591k100 1046M    0 1046M    0     0  3597k      0 --:--:--  0:04:57 --:--:-- 3972k100 1048M    0 1048M    0     0  3588k      0 --:--:--  0:04:59 --:--:-- 3791k100 1052M    0 1052M    0     0  3594k      0 --:--:--  0:04:59 --:--:-- 4169k100 1056M    0 1056M    0     0  3597k      0 --:--:--  0:05:00 --:--:-- 4618k100 1061M    0 1061M    0     0  3602k      0 --:--:--  0:05:01 --:--:-- 4249k100 1061M    0 1061M    0     0  3602k      0 --:--:--  0:05:01 --:--:-- 3936k
+[17:31:39] 下载完成 1113346926 字节
+[17:31:55] clang: Android (12833971, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460)
+clang        /home/runner/tc/bin/clang
+ld.lld       /home/runner/tc/bin/ld.lld
+llvm-strip   /home/runner/tc/bin/llvm-strip
+llvm-ar      /home/runner/tc/bin/llvm-ar
+pahole       /usr/bin/pahole
+make         /usr/bin/make
+[17:31:55] ===== 3/8 源码 =====
+Cloning into '/home/runner/work/_temp/kernel'...
+Updating files:  36% (31821/87344)Updating files:  37% (32318/87344)Updating files:  38% (33191/87344)Updating files:  39% (34065/87344)Updating files:  40% (34938/87344)Updating files:  41% (35812/87344)Updating files:  42% (36685/87344)Updating files:  43% (37558/87344)Updating files:  44% (38432/87344)Updating files:  45% (39305/87344)Updating files:  46% (40179/87344)Updating files:  47% (41052/87344)Updating files:  48% (41926/87344)Updating files:  48% (42091/87344)Updating files:  49% (42799/87344)Updating files:  50% (43672/87344)Updating files:  51% (44546/87344)Updating files:  52% (45419/87344)Updating files:  53% (46293/87344)Updating files:  54% (47166/87344)Updating files:  55% (48040/87344)Updating files:  56% (48913/87344)Updating files:  57% (49787/87344)Updating files:  58% (50660/87344)Updating files:  59% (51533/87344)Updating files:  60% (52407/87344)Updating files:  61% (53280/87344)Updating files:  62% (54154/87344)Updating files:  63% (55027/87344)Updating files:  64% (55901/87344)Updating files:  65% (56774/87344)Updating files:  66% (57648/87344)Updating files:  67% (58521/87344)Updating files:  68% (59394/87344)Updating files:  68% (60137/87344)Updating files:  69% (60268/87344)Updating files:  70% (61141/87344)Updating files:  71% (62015/87344)Updating files:  72% (62888/87344)Updating files:  73% (63762/87344)Updating files:  74% (64635/87344)Updating files:  75% (65508/87344)Updating files:  76% (66382/87344)Updating files:  77% (67255/87344)Updating files:  78% (68129/87344)Updating files:  79% (69002/87344)Updating files:  80% (69876/87344)Updating files:  81% (70749/87344)Updating files:  82% (71623/87344)Updating files:  83% (72496/87344)Updating files:  84% (73369/87344)Updating files:  85% (74243/87344)Updating files:  86% (75116/87344)Updating files:  87% (75990/87344)Updating files:  88% (76863/87344)Updating files:  89% (77737/87344)Updating files:  90% (78610/87344)Updating files:  91% (79484/87344)Updating files:  92% (80357/87344)Updating files:  93% (81230/87344)Updating files:  94% (82104/87344)Updating files:  94% (82471/87344)Updating files:  95% (82977/87344)Updating files:  96% (83851/87344)Updating files:  97% (84724/87344)Updating files:  98% (85598/87344)Updating files:  99% (86471/87344)Updating files: 100% (87344/87344)Updating files: 100% (87344/87344), done.
+[17:32:51] 原始版本: VERSION = 6 PATCHLEVEL = 12 SUBLEVEL = 97 
+[17:32:51] HEAD: 6d4b57200 ANDROID: ABI: Update symbols for galaxy
+[17:32:51] ===== 4/8 KernelSU 内置 =====
+Cloning into '/home/runner/work/_temp/kernel/KernelSU'...
+[17:32:53] KSU 仓库内容: Cargo.lock Cargo.toml LICENSE LICENSE_icon_English LICENSE_icon_SC SECURITY.md docs external js justfile kernel manager repack-config.example.json repack_apk.py scripts split_apk_by_arch.py uapi userspace 
+[17:32:53] KSU 内核目录: ../KernelSU/kernel
+[17:32:53] KSU 文件: Kbuild Kconfig LICENSE Makefile build-all-x64.sh build-all.sh core extension feature hook include infra kernel_compat.h manager policy preinit runtime selinux setup.sh sulog supercall tools 
+[17:32:53] ===== 5/8 SUSFS =====
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  114k    0  114k    0     0   315k      0 --:--:-- --:--:-- --:--:--  315k
+[17:32:53] 补丁: /home/runner/work/_temp/susfs/kernel_patches/50_add_susfs_in_gki-android16-6.12.patch
+patching file block/ioprio.c
+patching file drivers/input/input.c
+patching file fs/Makefile
+patching file fs/exec.c
+Hunk #2 succeeded at 1948 (offset 13 lines).
+Hunk #3 succeeded at 1972 (offset 13 lines).
+Hunk #4 succeeded at 2074 (offset 13 lines).
+patching file fs/namei.c
+Hunk #17 succeeded at 4022 (offset 4 lines).
+Hunk #18 succeeded at 4061 (offset 4 lines).
+Hunk #19 succeeded at 4132 (offset 4 lines).
+Hunk #20 succeeded at 5469 (offset 4 lines).
+Hunk #21 succeeded at 5483 (offset 4 lines).
+Hunk #22 succeeded at 5510 (offset 4 lines).
+patching file fs/namespace.c
+patching file fs/notify/fdinfo.c
+patching file fs/open.c
+patching file fs/proc/base.c
+Hunk #2 succeeded at 1832 (offset -8 lines).
+Hunk #3 succeeded at 1845 (offset -8 lines).
+Hunk #4 succeeded at 2465 (offset -22 lines).
+patching file fs/proc/bootconfig.c
+patching file fs/proc/fd.c
+patching file fs/proc/task_mmu.c
+patching file fs/proc_namespace.c
+patching file fs/read_write.c
+patching file fs/readdir.c
+patching file fs/stat.c
+patching file fs/statfs.c
+patching file fs/super.c
+patching file kernel/kallsyms.c
+patching file kernel/reboot.c
+patching file kernel/sys.c
+patching file mm/memory.c
+patching file security/selinux/avc.c
+patching file security/selinux/hooks.c
+Hunk #3 succeeded at 6793 (offset 18 lines).
+Hunk #4 succeeded at 7507 (offset 18 lines).
+Hunk #5 succeeded at 7592 (offset 18 lines).
+patching file security/selinux/selinuxfs.c
+patching file security/selinux/ss/services.c
+patching file security/selinux/status.c
+[17:32:53] SUSFS 应用完成
+[17:32:53] ===== 6/8 对齐原厂 release =====
+[17:32:53] Makefile: VERSION = 6 PATCHLEVEL = 12 SUBLEVEL = 69 
+[17:32:53] ===== 7/8 配置 =====
+make[1]: Entering directory '/home/runner/work/_temp/kernel/out'
+  GEN     Makefile
+  HOSTCC  scripts/basic/fixdep
+  HOSTCC  scripts/kconfig/conf.o
+  HOSTCC  scripts/kconfig/confdata.o
+  HOSTCC  scripts/kconfig/expr.o
+  LEX     scripts/kconfig/lexer.lex.c
+  YACC    scripts/kconfig/parser.tab.[ch]
+  HOSTCC  scripts/kconfig/lexer.lex.o
+  HOSTCC  scripts/kconfig/menu.o
+  HOSTCC  scripts/kconfig/parser.tab.o
+  HOSTCC  scripts/kconfig/preprocess.o
+  HOSTCC  scripts/kconfig/symbol.o
+  HOSTCC  scripts/kconfig/util.o
+  HOSTLD  scripts/kconfig/conf
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/runner/work/_temp/kernel/out'
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0100  6562  100  6562    0     0  50601      0 --:--:-- --:--:-- --:--:-- 50476
+[17:33:00] vendor fragment: 179 行
+make[1]: Entering directory '/home/runner/work/_temp/kernel/out'
+  GEN     Makefile
+.config:8214:warning: override: reassigning to symbol OF_OVERLAY
+.config:8220:warning: override: reassigning to symbol ARM_QCOM_CPUFREQ_HW
+.config:8236:warning: override: reassigning to symbol CRYPTO_DEV_QCOM_RNG
+.config:8246:warning: override: reassigning to symbol HWMON
+.config:8247:warning: override: reassigning to symbol I2C_QCOM_GENI
+.config:8252:warning: override: reassigning to symbol LEDS_QCOM_LPG
+.config:8254:warning: override: reassigning to symbol LEDS_TRIGGER_PATTERN
+.config:8258:warning: override: reassigning to symbol MFD_QCOM_PM8008
+.config:8270:warning: override: reassigning to symbol PHY_QCOM_EUSB2_REPEATER
+.config:8279:warning: override: reassigning to symbol QCOM_BAM_DMA
+.config:8290:warning: override: reassigning to symbol QCOM_GPI_DMA
+.config:8308:warning: override: reassigning to symbol QCOM_SPMI_ADC5
+.config:8309:warning: override: reassigning to symbol QCOM_SPMI_ADC_TM5
+.config:8311:warning: override: reassigning to symbol QCOM_SPMI_TEMP_ALARM
+.config:8352:warning: override: reassigning to symbol SLIMBUS
+.config:8369:warning: override: reassigning to symbol SPI_QCOM_GENI
+.config:8372:warning: override: reassigning to symbol STM
+.config:8390:warning: override: reassigning to symbol LOCALVERSION
+.config:8391:warning: override: reassigning to symbol KSU
+#
+# configuration written to .config
+#
+make[1]: Leaving directory '/home/runner/work/_temp/kernel/out'
+[17:33:01] --- 生效项 ---
+CONFIG_LOCALVERSION="-android16-6-g43b5ab7e247d-abogki561813157-4k"
+CONFIG_ARM64=y
+CONFIG_LTO_NONE=y
+CONFIG_CFI_CLANG=y
+CONFIG_MODULES=y
+CONFIG_KSU=y
+[17:33:01] --- .config 头部 ---
+#
+# Automatically generated file; DO NOT EDIT.
+# Linux/arm64 6.12.69 Kernel Configuration
+#
+CONFIG_CC_VERSION_TEXT="Android (12833971, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460)"
+[17:33:01] ===== 8/8 编译 =====
+make[1]: Entering directory '/home/runner/work/_temp/kernel/out'
+  SYNC    include/config/auto.conf.cmd
+  GEN     Makefile
+  GEN     Makefile
+  WRAP    arch/arm64/include/generated/uapi/asm/kvm_para.h
+  WRAP    arch/arm64/include/generated/uapi/asm/errno.h
+  HOSTCC  arch/arm64/tools/gen-hyprel
+  WRAP    arch/arm64/include/generated/uapi/asm/ioctl.h
+  WRAP    arch/arm64/include/generated/uapi/asm/ioctls.h
+  WRAP    arch/arm64/include/generated/uapi/asm/ipcbuf.h
+  HOSTCC  scripts/dtc/dtc.o
+  WRAP    arch/arm64/include/generated/uapi/asm/msgbuf.h
+  WRAP    arch/arm64/include/generated/uapi/asm/poll.h
+  WRAP    arch/arm64/include/generated/uapi/asm/resource.h
+  WRAP    arch/arm64/include/generated/uapi/asm/sembuf.h
+  WRAP    arch/arm64/include/generated/uapi/asm/shmbuf.h
+  WRAP    arch/arm64/include/generated/uapi/asm/siginfo.h
+  WRAP    arch/arm64/include/generated/uapi/asm/socket.h
+  WRAP    arch/arm64/include/generated/uapi/asm/sockios.h
+  WRAP    arch/arm64/include/generated/uapi/asm/stat.h
+  WRAP    arch/arm64/include/generated/uapi/asm/swab.h
+  WRAP    arch/arm64/include/generated/uapi/asm/termbits.h
+  WRAP    arch/arm64/include/generated/uapi/asm/termios.h
+  WRAP    arch/arm64/include/generated/uapi/asm/types.h
+  SYSHDR  arch/arm64/include/generated/uapi/asm/unistd_64.h
+  UPD     include/generated/uapi/linux/version.h
+  HOSTCC  scripts/dtc/flattree.o
+  HOSTCC  scripts/dtc/fstree.o
+  HOSTCC  scripts/dtc/data.o
+  HOSTCC  scripts/dtc/livetree.o
+  HOSTCC  scripts/dtc/treesource.o
+  UPD     include/generated/compile.h
+  WRAP    arch/arm64/include/generated/asm/early_ioremap.h
+  WRAP    arch/arm64/include/generated/asm/mcs_spinlock.h
+  WRAP    arch/arm64/include/generated/asm/mmzone.h
+  WRAP    arch/arm64/include/generated/asm/qrwlock.h
+  WRAP    arch/arm64/include/generated/asm/qspinlock.h
+  WRAP    arch/arm64/include/generated/asm/parport.h
+  WRAP    arch/arm64/include/generated/asm/user.h
+  WRAP    arch/arm64/include/generated/asm/delay.h
+  WRAP    arch/arm64/include/generated/asm/div64.h
+  WRAP    arch/arm64/include/generated/asm/dma-mapping.h
+  WRAP    arch/arm64/include/generated/asm/dma.h
+  WRAP    arch/arm64/include/generated/asm/emergency-restart.h
+  WRAP    arch/arm64/include/generated/asm/hw_irq.h
+  WRAP    arch/arm64/include/generated/asm/irq_regs.h
+  WRAP    arch/arm64/include/generated/asm/kdebug.h
+  WRAP    arch/arm64/include/generated/asm/kmap_size.h
+  WRAP    arch/arm64/include/generated/asm/local.h
+  WRAP    arch/arm64/include/generated/asm/local64.h
+  WRAP    arch/arm64/include/generated/asm/mmiowb.h
+  WRAP    arch/arm64/include/generated/asm/msi.h
+  WRAP    arch/arm64/include/generated/asm/serial.h
+  WRAP    arch/arm64/include/generated/asm/softirq_stack.h
+  WRAP    arch/arm64/include/generated/asm/switch_to.h
+  WRAP    arch/arm64/include/generated/asm/trace_clock.h
+  WRAP    arch/arm64/include/generated/asm/vga.h
+  WRAP    arch/arm64/include/generated/asm/video.h
+  SYSTBL  arch/arm64/include/generated/asm/syscall_table_32.h
+  SYSTBL  arch/arm64/include/generated/asm/syscall_table_64.h
+  SYSHDR  arch/arm64/include/generated/asm/unistd_32.h
+  SYSHDR  arch/arm64/include/generated/asm/unistd_compat_32.h
+  HOSTCC  scripts/dtc/srcpos.o
+  HOSTCC  scripts/unifdef
+  HOSTCC  scripts/dtc/checks.o
+  DESCEND bpf/resolve_btfids
+  MKDIR     /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/
+  MKDIR     /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids//libsubcmd
+  HOSTCC  scripts/dtc/util.o
+  GEN     /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/bpf_helper_defs.h
+  LEX     scripts/dtc/dtc-lexer.lex.c
+  YACC    scripts/dtc/dtc-parser.tab.[ch]
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/bpf.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/libbpf.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/btf.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/libbpf_common.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/libbpf_legacy.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/bpf_helpers.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd//include/subcmd/exec-cmd.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/bpf_tracing.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/bpf_endian.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd//include/subcmd/help.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/bpf_core_read.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd//include/subcmd/pager.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/skel_internal.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd//include/subcmd/parse-options.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/libbpf_version.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd//include/subcmd/run-command.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/usdt.bpf.h
+  INSTALL /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf//include/bpf/bpf_helper_defs.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/exec-cmd.o
+  HOSTCC  scripts/dtc/libfdt/fdt.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/libbpf.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/help.o
+  HOSTCC  scripts/dtc/libfdt/fdt_ro.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/pager.o
+  HOSTCC  scripts/dtc/libfdt/fdt_wip.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/parse-options.o
+  HOSTCC  scripts/dtc/libfdt/fdt_sw.o
+  HOSTCC  scripts/dtc/libfdt/fdt_rw.o
+  UPD     include/config/kernel.release
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/bpf.o
+  HOSTCC  scripts/dtc/libfdt/fdt_strerror.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/run-command.o
+  HOSTCC  scripts/dtc/libfdt/fdt_empty_tree.o
+  HOSTCC  scripts/dtc/libfdt/fdt_addresses.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/sigchain.o
+  HOSTCC  scripts/dtc/libfdt/fdt_overlay.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/subcmd-config.o
+  LD      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/libsubcmd-in.o
+  INSTALL libsubcmd_headers
+  AR      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libsubcmd/libsubcmd.a
+  HOSTCC  scripts/dtc/fdtoverlay.o
+  INSTALL libbpf_headers
+  HOSTCC  scripts/dtc/dtc-lexer.lex.o
+  HDRINST usr/include/asm-generic/int-ll64.h
+  HDRINST usr/include/asm-generic/auxvec.h
+  HDRINST usr/include/asm-generic/fcntl.h
+  HDRINST usr/include/asm-generic/hugetlb_encode.h
+  HDRINST usr/include/asm-generic/kvm_para.h
+  HDRINST usr/include/asm-generic/param.h
+  HDRINST usr/include/asm-generic/bitsperlong.h
+  HDRINST usr/include/asm-generic/swab.h
+  HDRINST usr/include/asm-generic/sembuf.h
+  HDRINST usr/include/asm-generic/termbits.h
+  HOSTCC  scripts/dtc/dtc-parser.tab.o
+  HDRINST usr/include/asm-generic/mman-common.h
+  HDRINST usr/include/asm-generic/ioctl.h
+  HDRINST usr/include/asm-generic/poll.h
+  HDRINST usr/include/asm-generic/siginfo.h
+  HDRINST usr/include/asm-generic/stat.h
+"6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k-g6d4b572007c3-dirty" exceeds 64 characters
+make[2]: *** [/home/runner/work/_temp/kernel/Makefile:1365: include/generated/utsrelease.h] Error 1
+make[2]: *** Waiting for unfinished jobs....
+  HOSTLD  scripts/dtc/fdtoverlay
+  HDRINST usr/include/asm-generic/types.h
+  HDRINST usr/include/asm-generic/setup.h
+  HDRINST usr/include/asm-generic/termios.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/nlattr.o
+  HDRINST usr/include/asm-generic/signal.h
+  HDRINST usr/include/asm-generic/socket.h
+  HDRINST usr/include/asm-generic/sockios.h
+  HDRINST usr/include/asm-generic/shmbuf.h
+  HDRINST usr/include/asm-generic/errno.h
+  HDRINST usr/include/asm-generic/posix_types.h
+  HDRINST usr/include/asm-generic/ioctls.h
+  HOSTLD  scripts/dtc/dtc
+  HDRINST usr/include/asm-generic/errno-base.h
+  HDRINST usr/include/asm-generic/termbits-common.h
+  HDRINST usr/include/asm-generic/int-l64.h
+  HDRINST usr/include/asm-generic/ucontext.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/btf.o
+  HDRINST usr/include/asm-generic/ipcbuf.h
+  HDRINST usr/include/asm-generic/signal-defs.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/libbpf_errno.o
+  HDRINST usr/include/asm-generic/msgbuf.h
+  HDRINST usr/include/asm-generic/statfs.h
+  HDRINST usr/include/asm-generic/bpf_perf_event.h
+  HDRINST usr/include/asm-generic/unistd.h
+  HDRINST usr/include/asm-generic/mman.h
+  HDRINST usr/include/asm-generic/resource.h
+  HDRINST usr/include/drm/radeon_drm.h
+  HDRINST usr/include/drm/armada_drm.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/str_error.o
+  HDRINST usr/include/drm/drm_sarea.h
+  HDRINST usr/include/drm/drm_fourcc.h
+  HDRINST usr/include/drm/vgem_drm.h
+  HDRINST usr/include/drm/amdgpu_drm.h
+  HDRINST usr/include/drm/exynos_drm.h
+  HDRINST usr/include/drm/panthor_drm.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/netlink.o
+  HDRINST usr/include/drm/nouveau_drm.h
+  HDRINST usr/include/drm/i915_drm.h
+  HDRINST usr/include/drm/panfrost_drm.h
+  HDRINST usr/include/drm/qxl_drm.h
+  HDRINST usr/include/drm/lima_drm.h
+  HDRINST usr/include/drm/v3d_drm.h
+  HDRINST usr/include/drm/xe_drm.h
+  HDRINST usr/include/drm/habanalabs_accel.h
+  HDRINST usr/include/drm/etnaviv_drm.h
+  HDRINST usr/include/drm/drm_mode.h
+  HDRINST usr/include/drm/tegra_drm.h
+  HDRINST usr/include/drm/qaic_accel.h
+  HDRINST usr/include/drm/drm.h
+  HDRINST usr/include/drm/omap_drm.h
+  HDRINST usr/include/drm/vmwgfx_drm.h
+  HDRINST usr/include/drm/virtgpu_drm.h
+  HDRINST usr/include/drm/pvr_drm.h
+  HDRINST usr/include/drm/msm_drm.h
+  HDRINST usr/include/drm/ivpu_accel.h
+  HDRINST usr/include/drm/vc4_drm.h
+  HDRINST usr/include/linux/nfs4_mount.h
+  HDRINST usr/include/linux/smc_diag.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/bpf_prog_linfo.o
+  HDRINST usr/include/linux/magic.h
+  HDRINST usr/include/linux/netlink.h
+  HDRINST usr/include/linux/rio_mport_cdev.h
+  HDRINST usr/include/linux/baycom.h
+  HDRINST usr/include/linux/v4l2-controls.h
+  HDRINST usr/include/linux/if_addr.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/libbpf_probes.o
+  HDRINST usr/include/linux/unix_diag.h
+  HDRINST usr/include/linux/mrp_bridge.h
+  HDRINST usr/include/linux/scc.h
+  HDRINST usr/include/linux/erspan.h
+  HDRINST usr/include/linux/netfilter_ipv6.h
+  HDRINST usr/include/linux/i2c-dev.h
+  HDRINST usr/include/linux/loadpin.h
+  HDRINST usr/include/linux/batadv_packet.h
+  HDRINST usr/include/linux/pfrut.h
+  HDRINST usr/include/linux/wwan.h
+  HDRINST usr/include/linux/kernelcapi.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/hashmap.o
+  HDRINST usr/include/linux/if_ppp.h
+  HDRINST usr/include/linux/auxvec.h
+  HDRINST usr/include/linux/fcntl.h
+  HDRINST usr/include/linux/vboxguest.h
+  HDRINST usr/include/linux/if_slip.h
+  HDRINST usr/include/linux/hid.h
+  HDRINST usr/include/linux/vduse.h
+  HDRINST usr/include/linux/virtio_fs.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/btf_dump.o
+  HDRINST usr/include/linux/udf_fs_i.h
+  HDRINST usr/include/linux/nitro_enclaves.h
+  HDRINST usr/include/linux/fsl_mc.h
+  HDRINST usr/include/linux/um_timetravel.h
+  HDRINST usr/include/linux/ppdev.h
+  HDRINST usr/include/linux/fpga-dfl.h
+  HDRINST usr/include/linux/nsm.h
+  HDRINST usr/include/linux/smiapp.h
+  HDRINST usr/include/linux/virtio_pci.h
+  HDRINST usr/include/linux/capi.h
+  HDRINST usr/include/linux/ipmi_ssif_bmc.h
+  HDRINST usr/include/linux/module.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_srh.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_REJECT.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_opts.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_ipv6header.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_HL.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6_tables.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_frag.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_hl.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_mh.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_NPT.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_rt.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_LOG.h
+  HDRINST usr/include/linux/netfilter_ipv6/ip6t_ah.h
+  HDRINST usr/include/linux/tipc_netlink.h
+  HDRINST usr/include/linux/igmp.h
+  HDRINST usr/include/linux/patchkey.h
+  HDRINST usr/include/linux/blkzoned.h
+  HDRINST usr/include/linux/ipc.h
+  HDRINST usr/include/linux/loop.h
+  HDRINST usr/include/linux/securebits.h
+  HDRINST usr/include/linux/ip_vs.h
+  HDRINST usr/include/linux/tty_flags.h
+  HDRINST usr/include/linux/bpqether.h
+  HDRINST usr/include/linux/inet_diag.h
+  HDRINST usr/include/linux/acrn.h
+  HDRINST usr/include/linux/lsm.h
+  HDRINST usr/include/linux/capability.h
+  HDRINST usr/include/linux/kd.h
+  HDRINST usr/include/linux/time_types.h
+  HDRINST usr/include/linux/psample.h
+  HDRINST usr/include/linux/kvm_para.h
+  HDRINST usr/include/linux/kfd_sysfs.h
+  HDRINST usr/include/linux/counter.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/ringbuf.o
+  HDRINST usr/include/linux/tcp.h
+  HDRINST usr/include/linux/tiocl.h
+  HDRINST usr/include/linux/rxrpc.h
+  HDRINST usr/include/linux/videodev2.h
+  HDRINST usr/include/linux/thp7312.h
+  HDRINST usr/include/linux/pci.h
+  HDRINST usr/include/linux/bpf_common.h
+  HDRINST usr/include/linux/fou.h
+  HDRINST usr/include/linux/adb.h
+  HDRINST usr/include/linux/udmabuf.h
+  HDRINST usr/include/linux/io_uring.h
+  HDRINST usr/include/linux/vmcore.h
+  HDRINST usr/include/linux/param.h
+  HDRINST usr/include/linux/ppp-ioctl.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/strset.o
+  HDRINST usr/include/linux/sed-opal.h
+  HDRINST usr/include/linux/if_hippi.h
+  HDRINST usr/include/linux/vhost_types.h
+  HDRINST usr/include/linux/auto_fs4.h
+  HDRINST usr/include/linux/hiddev.h
+  HDRINST usr/include/linux/sctp.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/linker.o
+  HDRINST usr/include/linux/sysinfo.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/gen_loader.o
+  HDRINST usr/include/linux/netfilter_bridge/ebt_mark_t.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_arpreply.h
+  HDRINST usr/include/linux/netfilter_bridge/ebtables.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_limit.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_ip6.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_stp.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_among.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_mark_m.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_ip.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_pkttype.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_nflog.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_log.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_redirect.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_vlan.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_nat.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_802_3.h
+  HDRINST usr/include/linux/netfilter_bridge/ebt_arp.h
+  HDRINST usr/include/linux/wireguard.h
+  HDRINST usr/include/linux/psp-dbc.h
+  HDRINST usr/include/linux/openat2.h
+  HDRINST usr/include/linux/zram_ioctl.h
+  HDRINST usr/include/linux/mempolicy.h
+  HDRINST usr/include/linux/fd.h
+  HDRINST usr/include/linux/net.h
+  HDRINST usr/include/linux/memfd.h
+  HDRINST usr/include/linux/swab.h
+  HDRINST usr/include/linux/comedi.h
+  HDRINST usr/include/linux/vm_sockets.h
+  HDRINST usr/include/linux/hdreg.h
+  HDRINST usr/include/linux/eventfd.h
+  HDRINST usr/include/linux/virtio_rng.h
+  HDRINST usr/include/linux/pg.h
+  HDRINST usr/include/linux/ip.h
+  HDRINST usr/include/linux/cuda.h
+  HDRINST usr/include/linux/phantom.h
+  HDRINST usr/include/linux/fadvise.h
+  HDRINST usr/include/linux/ipv6_route.h
+  HDRINST usr/include/linux/mei_uuid.h
+  HDRINST usr/include/linux/keyboard.h
+  HDRINST usr/include/linux/atm_tcp.h
+  HDRINST usr/include/linux/cryptouser.h
+  HDRINST usr/include/linux/if_fc.h
+  HDRINST usr/include/linux/v4l2-subdev.h
+  HDRINST usr/include/linux/v4l2-dv-timings.h
+  HDRINST usr/include/linux/cec.h
+  HDRINST usr/include/linux/net_namespace.h
+  HDRINST usr/include/linux/ptp_clock.h
+  HDRINST usr/include/linux/virtio_mmio.h
+  HDRINST usr/include/linux/vbox_vmmdev_types.h
+  HDRINST usr/include/linux/nfs_idmap.h
+  HDRINST usr/include/linux/watchdog.h
+  HDRINST usr/include/linux/nfs4.h
+  HDRINST usr/include/linux/close_range.h
+  HDRINST usr/include/linux/rio_cm_cdev.h
+  HDRINST usr/include/linux/ioam6_iptunnel.h
+  HDRINST usr/include/linux/wmi.h
+  HDRINST usr/include/linux/omapfb.h
+  HDRINST usr/include/linux/oom.h
+  HDRINST usr/include/linux/guest_dma_proxy.h
+  HDRINST usr/include/linux/surface_aggregator/cdev.h
+  HDRINST usr/include/linux/surface_aggregator/dtx.h
+  HDRINST usr/include/linux/quota.h
+  HDRINST usr/include/linux/personality.h
+  HDRINST usr/include/linux/tdx-guest.h
+  HDRINST usr/include/linux/atm_idt77105.h
+  HDRINST usr/include/linux/if_tun.h
+  HDRINST usr/include/linux/gfs2_ondisk.h
+  HDRINST usr/include/linux/ivtvfb.h
+  HDRINST usr/include/linux/joystick.h
+  HDRINST usr/include/linux/if_cablemodem.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/relo_core.o
+  HDRINST usr/include/linux/ioctl.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/usdt.o
+  HDRINST usr/include/linux/taskstats.h
+  HDRINST usr/include/linux/hw_breakpoint.h
+  HDRINST usr/include/linux/serial_reg.h
+  HDRINST usr/include/linux/landlock.h
+  HDRINST usr/include/linux/virtio_ids.h
+  HDRINST usr/include/linux/isst_if.h
+  HDRINST usr/include/linux/llc.h
+  HDRINST usr/include/linux/virtio_types.h
+  HDRINST usr/include/linux/acct.h
+  HDRINST usr/include/linux/serio.h
+  HDRINST usr/include/linux/veth.h
+  HDRINST usr/include/linux/toshiba.h
+  HDRINST usr/include/linux/gunyah.h
+  HDRINST usr/include/linux/dqblk_xfs.h
+  HDRINST usr/include/linux/seg6_genl.h
+  HDRINST usr/include/linux/poll.h
+  HDRINST usr/include/linux/coff.h
+  HDRINST usr/include/linux/pkt_sched.h
+  HDRINST usr/include/linux/uio.h
+  HDRINST usr/include/linux/media-bus-format.h
+  HDRINST usr/include/linux/vt.h
+  HDRINST usr/include/linux/dlm.h
+  HDRINST usr/include/linux/input-event-codes.h
+  HDRINST usr/include/linux/virtio_input.h
+  HDRINST usr/include/linux/virtio_9p.h
+  HDRINST usr/include/linux/tcp_metrics.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/zip.o
+  HDRINST usr/include/linux/if.h
+  HDRINST usr/include/linux/smc.h
+  HDRINST usr/include/linux/fsmap.h
+  HDRINST usr/include/linux/stat.h
+  HDRINST usr/include/linux/seg6_local.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/elf.o
+  HDRINST usr/include/linux/can.h
+  HDRINST usr/include/linux/cramfs_fs.h
+  HDRINST usr/include/linux/ccs.h
+  HDRINST usr/include/linux/atm_he.h
+  HDRINST usr/include/linux/remoteproc_cdev.h
+  HDRINST usr/include/linux/keyctl.h
+  HDRINST usr/include/linux/xfrm.h
+  HDRINST usr/include/linux/ipv6.h
+  HDRINST usr/include/linux/gpio.h
+  HDRINST usr/include/linux/route.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/features.o
+  HDRINST usr/include/linux/dlmconstants.h
+  HDRINST usr/include/linux/ivtv.h
+  HDRINST usr/include/linux/virtio_scmi.h
+  HDRINST usr/include/linux/firewire-constants.h
+  HDRINST usr/include/linux/tee.h
+  HDRINST usr/include/linux/elf-fdpic.h
+  HDRINST usr/include/linux/atm.h
+  HDRINST usr/include/linux/netdevice.h
+  HDRINST usr/include/linux/f2fs.h
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/btf_iter.o
+  CC      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/btf_relocate.o
+  HDRINST usr/include/linux/lwtunnel.h
+  HDRINST usr/include/linux/dlm_device.h
+  HDRINST usr/include/linux/switchtec_ioctl.h
+  HDRINST usr/include/linux/types.h
+  HDRINST usr/include/linux/if_ltalk.h
+  HDRINST usr/include/linux/msg.h
+  HDRINST usr/include/linux/virtio_pcidev.h
+  HDRINST usr/include/linux/if_infiniband.h
+  HDRINST usr/include/linux/v4l2-mediabus.h
+  HDRINST usr/include/linux/gzvm.h
+  HDRINST usr/include/linux/uuid.h
+  HDRINST usr/include/linux/xattr.h
+  HDRINST usr/include/linux/nl80211-vnd-intel.h
+  HDRINST usr/include/linux/blkdev.h
+  HDRINST usr/include/linux/tipc_config.h
+  HDRINST usr/include/linux/zorro.h
+  HDRINST usr/include/linux/netfilter_arp.h
+  HDRINST usr/include/linux/cec-funcs.h
+  HDRINST usr/include/linux/hsr_netlink.h
+  HDRINST usr/include/linux/npcm-video.h
+  HDRINST usr/include/linux/nvme_ioctl.h
+  HDRINST usr/include/linux/ioam6_genl.h
+  HDRINST usr/include/linux/ethtool_netlink.h
+  HDRINST usr/include/linux/rose.h
+  HDRINST usr/include/linux/psci.h
+  HDRINST usr/include/linux/v4l2-common.h
+  HDRINST usr/include/linux/cifs/cifs_netlink.h
+  HDRINST usr/include/linux/cifs/cifs_mount.h
+  HDRINST usr/include/linux/cyclades.h
+  HDRINST usr/include/linux/kcmp.h
+  HDRINST usr/include/linux/nfs3.h
+  HDRINST usr/include/linux/papr_pdsm.h
+  HDRINST usr/include/linux/cachefiles.h
+  LD      /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/staticobjs/libbpf-in.o
+  HDRINST usr/include/linux/dm-ioctl.h
+  HDRINST usr/include/linux/timerfd.h
+  HDRINST usr/include/linux/major.h
+  HDRINST usr/include/linux/usbdevice_fs.h
+  LINK    /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/libbpf/libbpf.a
+  HDRINST usr/include/linux/in_route.h
+  HDRINST usr/include/linux/elf.h
+  HOSTCC  /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/main.o
+  HDRINST usr/include/linux/netrom.h
+  HOSTCC  /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/rbtree.o
+  HDRINST usr/include/linux/rkisp1-config.h
+  HDRINST usr/include/linux/mptcp.h
+  HDRINST usr/include/linux/pfkeyv2.h
+  HDRINST usr/include/linux/netlink_diag.h
+  HDRINST usr/include/linux/pmu.h
+  HDRINST usr/include/linux/max2175.h
+  HDRINST usr/include/linux/mqueue.h
+  HDRINST usr/include/linux/packet_diag.h
+  HDRINST usr/include/linux/ptrace.h
+  HDRINST usr/include/linux/rtc.h
+  HDRINST usr/include/linux/if_vlan.h
+  HOSTCC  /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/zalloc.o
+  HOSTCC  /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/string.o
+  HDRINST usr/include/linux/virtio_mem.h
+  HOSTCC  /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/ctype.o
+  HDRINST usr/include/linux/efs_fs_sb.h
+  HDRINST usr/include/linux/lirc.h
+  HDRINST usr/include/linux/ntsync.h
+  HOSTCC  /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/str_error_r.o
+  HDRINST usr/include/linux/if_addrlabel.h
+  HDRINST usr/include/linux/if_pppox.h
+  HDRINST usr/include/linux/jffs2.h
+  HDRINST usr/include/linux/qrtr.h
+  HDRINST usr/include/linux/vfio.h
+  HDRINST usr/include/linux/fsi.h
+  HDRINST usr/include/linux/hyperv.h
+  HDRINST usr/include/linux/ppp_defs.h
+  HOSTLD  /home/runner/work/_temp/kernel/out/tools/bpf/resolve_btfids/resolve_btfids-in.o
+  HDRINST usr/include/linux/fib_rules.h
+  HDRINST usr/include/linux/cciss_defs.h
+  HDRINST usr/include/linux/nvram.h
+  LINK     resolve_btfids
+  HDRINST usr/include/linux/parport.h
+  HDRINST usr/include/linux/virtio_balloon.h
+  HDRINST usr/include/linux/termios.h
+  HDRINST usr/include/linux/dcbnl.h
+  HDRINST usr/include/linux/isdn/capicmd.h
+  HDRINST usr/include/linux/neighbour.h
+  HDRINST usr/include/linux/signal.h
+  HDRINST usr/include/linux/scif_ioctl.h
+  HDRINST usr/include/linux/sound.h
+  HDRINST usr/include/linux/btf.h
+  HDRINST usr/include/linux/nfs_fs.h
+  HDRINST usr/include/linux/un.h
+  HDRINST usr/include/linux/usb/gadgetfs.h
+  HDRINST usr/include/linux/usb/audio.h
+  HDRINST usr/include/linux/usb/g_hid.h
+  HDRINST usr/include/linux/usb/g_uvc.h
+  HDRINST usr/include/linux/usb/g_printer.h
+  HDRINST usr/include/linux/usb/cdc-wdm.h
+  HDRINST usr/include/linux/usb/raw_gadget.h
+  HDRINST usr/include/linux/usb/cdc.h
+  HDRINST usr/include/linux/usb/ch9.h
+  HDRINST usr/include/linux/usb/functionfs.h
+  HDRINST usr/include/linux/usb/ch11.h
+  HDRINST usr/include/linux/usb/video.h
+  HDRINST usr/include/linux/usb/charger.h
+  HDRINST usr/include/linux/usb/android_accessory.h
+  HDRINST usr/include/linux/usb/midi.h
+  HDRINST usr/include/linux/usb/tmc.h
+  HDRINST usr/include/linux/if_bonding.h
+  HDRINST usr/include/linux/socket.h
+  HDRINST usr/include/linux/chio.h
+  HDRINST usr/include/linux/sockios.h
+  HDRINST usr/include/linux/if_arcnet.h
+  HDRINST usr/include/linux/ioprio.h
+  HDRINST usr/include/linux/media.h
+  HDRINST usr/include/linux/atmioc.h
+  HDRINST usr/include/linux/user_events.h
+  HDRINST usr/include/linux/qemu_fw_cfg.h
+  HDRINST usr/include/linux/hdlc.h
+  HDRINST usr/include/linux/dma-buf.h
+  HDRINST usr/include/linux/fanotify.h
+  HDRINST usr/include/linux/raid/md_p.h
+  HDRINST usr/include/linux/raid/md_u.h
+  HDRINST usr/include/linux/utime.h
+  HDRINST usr/include/linux/errno.h
+  HDRINST usr/include/linux/errqueue.h
+  HDRINST usr/include/linux/virtio_crypto.h
+  HDRINST usr/include/linux/reiserfs_fs.h
+  HDRINST usr/include/linux/seccomp.h
+  HDRINST usr/include/linux/gen_stats.h
+  HDRINST usr/include/linux/x25.h
+  HDRINST usr/include/linux/atalk.h
+  HDRINST usr/include/linux/atmarp.h
+  HDRINST usr/include/linux/agpgart.h
+  HDRINST usr/include/linux/map_to_7segment.h
+  HDRINST usr/include/linux/time.h
+  HDRINST usr/include/linux/net_tstamp.h
+  HDRINST usr/include/linux/kvm.h
+  HDRINST usr/include/linux/romfs_fs.h
+  HDRINST usr/include/linux/audit.h
+  HDRINST usr/include/linux/dns_resolver.h
+  HDRINST usr/include/linux/mpls.h
+  HDRINST usr/include/linux/in.h
+  HDRINST usr/include/linux/dm-user.h
+  HDRINST usr/include/linux/dlm_plock.h
+  HDRINST usr/include/linux/sched/types.h
+  HDRINST usr/include/linux/vhost.h
+  HDRINST usr/include/linux/btrfs_tree.h
+  HDRINST usr/include/linux/selinux_netlink.h
+  HDRINST usr/include/linux/sysctl.h
+  HDRINST usr/include/linux/genwqe/genwqe_card.h
+  HDRINST usr/include/linux/mpls_iptunnel.h
+  HDRINST usr/include/linux/hsi/cs-protocol.h
+  HDRINST usr/include/linux/hsi/hsi_char.h
+  HDRINST usr/include/linux/ndctl.h
+  HDRINST usr/include/linux/i8k.h
+  HDRINST usr/include/linux/bits.h
+  HDRINST usr/include/linux/eventpoll.h
+  HDRINST usr/include/linux/netfilter_bridge.h
+  HDRINST usr/include/linux/seg6.h
+  HDRINST usr/include/linux/timex.h
+  HDRINST usr/include/linux/virtio_iommu.h
+  HDRINST usr/include/linux/pps.h
+  HDRINST usr/include/linux/virtio_ring.h
+  HDRINST usr/include/linux/pktcdvd.h
+  HDRINST usr/include/linux/mount.h
+  HDRINST usr/include/linux/iso_fs.h
+  HDRINST usr/include/linux/reiserfs_xattr.h
+  HDRINST usr/include/linux/atmclip.h
+  HDRINST usr/include/linux/posix_types.h
+  HDRINST usr/include/linux/atmsap.h
+  HDRINST usr/include/linux/fiemap.h
+  HDRINST usr/include/linux/ioam6.h
+  HDRINST usr/include/linux/bsg.h
+  HDRINST usr/include/linux/cciss_ioctl.h
+  HDRINST usr/include/linux/if_link.h
+  HDRINST usr/include/linux/sev-guest.h
+  HDRINST usr/include/linux/vbox_err.h
+  HDRINST usr/include/linux/uinput.h
+  HDRINST usr/include/linux/arm_sdei.h
+  HDRINST usr/include/linux/string.h
+  HDRINST usr/include/linux/nfsacl.h
+  HDRINST usr/include/linux/trace_mmap.h
+  HDRINST usr/include/linux/iio/events.h
+  HDRINST usr/include/linux/iio/types.h
+  HDRINST usr/include/linux/iio/buffer.h
+  HDRINST usr/include/linux/pci_regs.h
+  HDRINST usr/include/linux/byteorder/little_endian.h
+  HDRINST usr/include/linux/byteorder/big_endian.h
+  HDRINST usr/include/linux/pkt_cls.h
+  HDRINST usr/include/linux/idxd.h
+  HDRINST usr/include/linux/limits.h
+  HDRINST usr/include/linux/rpl_iptunnel.h
+  HDRINST usr/include/linux/nfc.h
+  HDRINST usr/include/linux/kexec.h
+  HDRINST usr/include/linux/if_ether.h
+  HDRINST usr/include/linux/omap3isp.h
+  HDRINST usr/include/linux/aspeed-lpc-ctrl.h
+  HDRINST usr/include/linux/nfsd_netlink.h
+  HDRINST usr/include/linux/android_fuse.h
+  HDRINST usr/include/linux/if_fddi.h
+  HDRINST usr/include/linux/netconf.h
+  HDRINST usr/include/linux/connector.h
+  HDRINST usr/include/linux/watch_queue.h
+  HDRINST usr/include/linux/if_plip.h
+  HDRINST usr/include/linux/if_phonet.h
+  HDRINST usr/include/linux/posix_acl_xattr.h
+  HDRINST usr/include/linux/soundcard.h
+  HDRINST usr/include/linux/lp.h
+  HDRINST usr/include/linux/atmppp.h
+  HDRINST usr/include/linux/vtpm_proxy.h
+  HDRINST usr/include/linux/if_xdp.h
+  HDRINST usr/include/linux/nfs_mount.h
+  HDRINST usr/include/linux/sem.h
+  HDRINST usr/include/linux/input.h
+  HDRINST usr/include/linux/suspend_ioctls.h
+  HDRINST usr/include/linux/ipsec.h
+  HDRINST usr/include/linux/spi/spidev.h
+  HDRINST usr/include/linux/spi/spi.h
+  HDRINST usr/include/linux/devlink.h
+  HDRINST usr/include/linux/atmapi.h
+  HDRINST usr/include/linux/auto_dev-ioctl.h
+  HDRINST usr/include/linux/tc_ematch/tc_em_text.h
+  HDRINST usr/include/linux/tc_ematch/tc_em_nbyte.h
+  HDRINST usr/include/linux/tc_ematch/tc_em_ipt.h
+  HDRINST usr/include/linux/tc_ematch/tc_em_meta.h
+  HDRINST usr/include/linux/tc_ematch/tc_em_cmp.h
+  HDRINST usr/include/linux/zorro_ids.h
+  HDRINST usr/include/linux/serial_core.h
+  HDRINST usr/include/linux/hidraw.h
+  HDRINST usr/include/linux/psp-sev.h
+  HDRINST usr/include/linux/virtio_net.h
+  HDRINST usr/include/linux/blktrace_api.h
+  HDRINST usr/include/linux/wrapfd.h
+  HDRINST usr/include/linux/icmp.h
+  HDRINST usr/include/linux/virtio_bt.h
+  HDRINST usr/include/linux/virtio_pmem.h
+  HDRINST usr/include/linux/mmtimer.h
+  HDRINST usr/include/linux/aspeed-p2a-ctrl.h
+  HDRINST usr/include/linux/ultrasound.h
+  HDRINST usr/include/linux/mroute.h
+  HDRINST usr/include/linux/bcm933xx_hcs.h
+  HDRINST usr/include/linux/l2tp.h
+  HDRINST usr/include/linux/sock_diag.h
+  HDRINST usr/include/linux/cgroupstats.h
+  HDRINST usr/include/linux/uvcvideo.h
+  HDRINST usr/include/linux/if_team.h
+  HDRINST usr/include/linux/ife.h
+  HDRINST usr/include/linux/hdlc/ioctl.h
+  HDRINST usr/include/linux/map_to_14segment.h
+  HDRINST usr/include/linux/virtio_snd.h
+  HDRINST usr/include/linux/stddef.h
+  HDRINST usr/include/linux/filter.h
+  HDRINST usr/include/linux/virtio_gpio.h
+  HDRINST usr/include/linux/netfilter_arp/arp_tables.h
+  HDRINST usr/include/linux/netfilter_arp/arpt_mangle.h
+  HDRINST usr/include/linux/if_pppol2tp.h
+  HDRINST usr/include/linux/rfkill.h
+  HDRINST usr/include/linux/adfs_fs.h
+  HDRINST usr/include/linux/minix_fs.h
+  HDRINST usr/include/linux/kcov.h
+  HDRINST usr/include/linux/netdev.h
+  HDRINST usr/include/linux/edd.h
+  HDRINST usr/include/linux/hash_info.h
+  HDRINST usr/include/linux/aio_abi.h
+  HDRINST usr/include/linux/vfio_ccw.h
+  HDRINST usr/include/linux/caif/caif_socket.h
+  HDRINST usr/include/linux/caif/if_caif.h
+  HDRINST usr/include/linux/icmpv6.h
+  HDRINST usr/include/linux/radeonfb.h
+  HDRINST usr/include/linux/can/netlink.h
+  HDRINST usr/include/linux/can/isotp.h
+  HDRINST usr/include/linux/can/bcm.h
+  HDRINST usr/include/linux/can/j1939.h
+  HDRINST usr/include/linux/can/vxcan.h
+  HDRINST usr/include/linux/can/gw.h
+  HDRINST usr/include/linux/can/raw.h
+  HDRINST usr/include/linux/can/error.h
+  HDRINST usr/include/linux/fscrypt.h
+  HDRINST usr/include/linux/fsverity.h
+  HDRINST usr/include/linux/kernel-page-flags.h
+  HDRINST usr/include/linux/ip6_tunnel.h
+  HDRINST usr/include/linux/libc-compat.h
+  HDRINST usr/include/linux/ncsi.h
+  HDRINST usr/include/linux/mctp.h
+  HDRINST usr/include/linux/arcfb.h
+  HDRINST usr/include/linux/atmmpc.h
+  HDRINST usr/include/linux/rtnetlink.h
+  HDRINST usr/include/linux/nilfs2_api.h
+  HDRINST usr/include/linux/gtp.h
+  HDRINST usr/include/linux/nfs2.h
+  HDRINST usr/include/linux/bt-bmc.h
+  HDRINST usr/include/linux/ppp-comp.h
+  HDRINST usr/include/linux/gameport.h
+  HDRINST usr/include/linux/virtio_vsock.h
+  HDRINST usr/include/linux/random.h
+  HDRINST usr/include/linux/if_x25.h
+  HDRINST usr/include/linux/amt.h
+  HDRINST usr/include/linux/snmp.h
+  HDRINST usr/include/linux/seg6_iptunnel.h
+  HDRINST usr/include/linux/cxl_mem.h
+  HDRINST usr/include/linux/dma-heap.h
+  HDRINST usr/include/linux/ethtool.h
+  HDRINST usr/include/linux/if_packet.h
+  HDRINST usr/include/linux/hdlcdrv.h
+  HDRINST usr/include/linux/reboot.h
+  HDRINST usr/include/linux/tipc_sockets_diag.h
+  HDRINST usr/include/linux/nexthop.h
+  HDRINST usr/include/linux/affs_hardblocks.h
+  HDRINST usr/include/linux/handshake.h
+  HDRINST usr/include/linux/mii.h
+  HDRINST usr/include/linux/openvswitch.h
+  HDRINST usr/include/linux/fb.h
+  HDRINST usr/include/linux/netfilter_ipv4.h
+  HDRINST usr/include/linux/sunrpc/debug.h
+  HDRINST usr/include/linux/vm_sockets_diag.h
+  HDRINST usr/include/linux/virtio_scsi.h
+  HDRINST usr/include/linux/qnxtypes.h
+  HDRINST usr/include/linux/atm_nicstar.h
+  HDRINST usr/include/linux/genetlink.h
+  HDRINST usr/include/linux/tc_act/tc_skbmod.h
+  HDRINST usr/include/linux/tc_act/tc_vlan.h
+  HDRINST usr/include/linux/tc_act/tc_defact.h
+  HDRINST usr/include/linux/tc_act/tc_mpls.h
+  HDRINST usr/include/linux/tc_act/tc_ife.h
+  HDRINST usr/include/linux/tc_act/tc_sample.h
+  HDRINST usr/include/linux/tc_act/tc_bpf.h
+  HDRINST usr/include/linux/tc_act/tc_skbedit.h
+  HDRINST usr/include/linux/tc_act/tc_gact.h
+  HDRINST usr/include/linux/tc_act/tc_connmark.h
+  HDRINST usr/include/linux/tc_act/tc_nat.h
+  HDRINST usr/include/linux/tc_act/tc_gate.h
+  HDRINST usr/include/linux/tc_act/tc_ctinfo.h
+  HDRINST usr/include/linux/tc_act/tc_mirred.h
+  HDRINST usr/include/linux/tc_act/tc_csum.h
+  HDRINST usr/include/linux/tc_act/tc_tunnel_key.h
+  HDRINST usr/include/linux/tc_act/tc_ct.h
+  HDRINST usr/include/linux/tc_act/tc_pedit.h
+  HDRINST usr/include/linux/fuse.h
+  HDRINST usr/include/linux/atmsvc.h
+  HDRINST usr/include/linux/ax25.h
+  HDRINST usr/include/linux/ipmi_bmc.h
+  HDRINST usr/include/linux/mmc/ioctl.h
+  HDRINST usr/include/linux/perf_event.h
+  HDRINST usr/include/linux/i2o-dev.h
+  HDRINST usr/include/linux/firewire-cdev.h
+  HDRINST usr/include/linux/am437x-vpfe.h
+  HDRINST usr/include/linux/inotify.h
+  HDRINST usr/include/linux/uhid.h
+  HDRINST usr/include/linux/exfat.h
+  HDRINST usr/include/linux/mtio.h
+  HDRINST usr/include/linux/vdpa.h
+  HDRINST usr/include/linux/mdio.h
+  HDRINST usr/include/linux/fs.h
+  HDRINST usr/include/linux/ipmi.h
+  HDRINST usr/include/linux/usbip.h
+  HDRINST usr/include/linux/tls.h
+  HDRINST usr/include/linux/ila.h
+  HDRINST usr/include/linux/bpf.h
+  HDRINST usr/include/linux/misc/bcm_vk.h
+  HDRINST usr/include/linux/net_dropmon.h
+  HDRINST usr/include/linux/mroute6.h
+  HDRINST usr/include/linux/virtio_console.h
+  HDRINST usr/include/linux/fsl_hypervisor.h
+  HDRINST usr/include/linux/tty.h
+  HDRINST usr/include/linux/binfmts.h
+  HDRINST usr/include/linux/futex.h
+  HDRINST usr/include/linux/virtio_gpu.h
+  HDRINST usr/include/linux/atmlec.h
+  HDRINST usr/include/linux/sync_file.h
+  HDRINST usr/include/linux/coresight-stm.h
+  HDRINST usr/include/linux/wait.h
+  HDRINST usr/include/linux/batman_adv.h
+  HDRINST usr/include/linux/pr.h
+  HDRINST usr/include/linux/signalfd.h
+  HDRINST usr/include/linux/mptcp_pm.h
+  HDRINST usr/include/linux/ipmi_msgdefs.h
+  HDRINST usr/include/linux/rseq.h
+  HDRINST usr/include/linux/utsname.h
+  HDRINST usr/include/linux/udp.h
+  HDRINST usr/include/linux/nbd-netlink.h
+  HDRINST usr/include/linux/cfm_bridge.h
+  HDRINST usr/include/linux/bfs_fs.h
+  HDRINST usr/include/linux/auto_fs.h
+  HDRINST usr/include/linux/ext4.h
+  HDRINST usr/include/linux/dpll.h
+  HDRINST usr/include/linux/rpmsg.h
+  HDRINST usr/include/linux/netfilter/xt_LOG.h
+  HDRINST usr/include/linux/netfilter/nfnetlink.h
+  HDRINST usr/include/linux/netfilter/xt_CONNSECMARK.h
+  HDRINST usr/include/linux/netfilter/xt_SECMARK.h
+  HDRINST usr/include/linux/netfilter/xt_cluster.h
+  HDRINST usr/include/linux/netfilter/xt_physdev.h
+  HDRINST usr/include/linux/netfilter/xt_ecn.h
+  HDRINST usr/include/linux/netfilter/ipset/ip_set_list.h
+  HDRINST usr/include/linux/netfilter/ipset/ip_set_hash.h
+  HDRINST usr/include/linux/netfilter/ipset/ip_set.h
+  HDRINST usr/include/linux/netfilter/ipset/ip_set_bitmap.h
+  HDRINST usr/include/linux/netfilter/nf_log.h
+  HDRINST usr/include/linux/netfilter/xt_dscp.h
+  HDRINST usr/include/linux/netfilter/xt_statistic.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_compat.h
+  HDRINST usr/include/linux/netfilter/xt_addrtype.h
+  HDRINST usr/include/linux/netfilter/xt_CONNMARK.h
+  HDRINST usr/include/linux/netfilter/xt_length.h
+  HDRINST usr/include/linux/netfilter/xt_SYNPROXY.h
+  HDRINST usr/include/linux/netfilter/xt_bpf.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_cthelper.h
+  HDRINST usr/include/linux/netfilter/xt_iprange.h
+  HDRINST usr/include/linux/netfilter/nf_synproxy.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_queue.h
+  HDRINST usr/include/linux/netfilter/xt_TEE.h
+  HDRINST usr/include/linux/netfilter/xt_IDLETIMER.h
+  HDRINST usr/include/linux/netfilter/xt_connbytes.h
+  HDRINST usr/include/linux/netfilter/xt_conntrack.h
+  HDRINST usr/include/linux/netfilter/xt_tcpudp.h
+  HDRINST usr/include/linux/netfilter/nf_tables.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_hook.h
+  HDRINST usr/include/linux/netfilter/xt_time.h
+  HDRINST usr/include/linux/netfilter/xt_RATEEST.h
+  HDRINST usr/include/linux/netfilter/xt_limit.h
+  HDRINST usr/include/linux/netfilter/xt_set.h
+  HDRINST usr/include/linux/netfilter/nf_conntrack_ftp.h
+  HDRINST usr/include/linux/netfilter/xt_pkttype.h
+  HDRINST usr/include/linux/netfilter/xt_mac.h
+  HDRINST usr/include/linux/netfilter/xt_LED.h
+  HDRINST usr/include/linux/netfilter/xt_MARK.h
+  HDRINST usr/include/linux/netfilter/xt_multiport.h
+  HDRINST usr/include/linux/netfilter/nf_conntrack_tcp.h
+  HDRINST usr/include/linux/netfilter/xt_state.h
+  HDRINST usr/include/linux/netfilter/nf_nat.h
+  HDRINST usr/include/linux/netfilter/xt_mark.h
+  HDRINST usr/include/linux/netfilter/xt_rateest.h
+  HDRINST usr/include/linux/netfilter/xt_comment.h
+  HDRINST usr/include/linux/netfilter/xt_connlabel.h
+  HDRINST usr/include/linux/netfilter/xt_tcpmss.h
+  HDRINST usr/include/linux/netfilter/xt_quota.h
+  HDRINST usr/include/linux/netfilter/xt_osf.h
+  HDRINST usr/include/linux/netfilter/xt_l2tp.h
+  HDRINST usr/include/linux/netfilter/xt_CLASSIFY.h
+  HDRINST usr/include/linux/netfilter/xt_connlimit.h
+  HDRINST usr/include/linux/netfilter/xt_cpu.h
+  HDRINST usr/include/linux/netfilter/xt_connmark.h
+  HDRINST usr/include/linux/netfilter/xt_esp.h
+  HDRINST usr/include/linux/netfilter/xt_string.h
+  HDRINST usr/include/linux/netfilter/nf_tables_compat.h
+  HDRINST usr/include/linux/netfilter/xt_dccp.h
+  HDRINST usr/include/linux/netfilter/xt_TPROXY.h
+  HDRINST usr/include/linux/netfilter/nf_conntrack_common.h
+  HDRINST usr/include/linux/netfilter/nf_conntrack_sctp.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_log.h
+  HDRINST usr/include/linux/netfilter/xt_u32.h
+  HDRINST usr/include/linux/netfilter/xt_policy.h
+  HDRINST usr/include/linux/netfilter/xt_owner.h
+  HDRINST usr/include/linux/netfilter/xt_helper.h
+  HDRINST usr/include/linux/netfilter/xt_ipvs.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_osf.h
+  HDRINST usr/include/linux/netfilter/xt_nfacct.h
+  HDRINST usr/include/linux/netfilter/xt_recent.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_acct.h
+  HDRINST usr/include/linux/netfilter/xt_DSCP.h
+  HDRINST usr/include/linux/netfilter/xt_CHECKSUM.h
+  HDRINST usr/include/linux/netfilter/xt_ipcomp.h
+  HDRINST usr/include/linux/netfilter/xt_HMARK.h
+  HDRINST usr/include/linux/netfilter/xt_socket.h
+  HDRINST usr/include/linux/netfilter/xt_cgroup.h
+  HDRINST usr/include/linux/netfilter/xt_rpfilter.h
+  HDRINST usr/include/linux/netfilter/xt_CT.h
+  HDRINST usr/include/linux/netfilter/xt_TCPOPTSTRIP.h
+  HDRINST usr/include/linux/netfilter/xt_AUDIT.h
+  HDRINST usr/include/linux/netfilter/xt_devgroup.h
+  HDRINST usr/include/linux/netfilter/xt_realm.h
+  HDRINST usr/include/linux/netfilter/xt_sctp.h
+  HDRINST usr/include/linux/netfilter/xt_hashlimit.h
+  HDRINST usr/include/linux/netfilter/xt_NFLOG.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_cttimeout.h
+  HDRINST usr/include/linux/netfilter/nfnetlink_conntrack.h
+  HDRINST usr/include/linux/netfilter/nf_conntrack_tuple_common.h
+  HDRINST usr/include/linux/netfilter/xt_NFQUEUE.h
+  HDRINST usr/include/linux/netfilter/xt_TCPMSS.h
+  HDRINST usr/include/linux/netfilter/x_tables.h
+  HDRINST usr/include/linux/wireless.h
+  HDRINST usr/include/linux/netfilter.h
+  HDRINST usr/include/linux/sched.h
+  HDRINST usr/include/linux/qnx4_fs.h
+  HDRINST usr/include/linux/kcm.h
+  HDRINST usr/include/linux/blkpg.h
+  HDRINST usr/include/linux/media/raspberrypi/pisp_common.h
+  HDRINST usr/include/linux/media/raspberrypi/pisp_be_config.h
+  HDRINST usr/include/linux/xilinx-v4l2-controls.h
+  HDRINST usr/include/linux/sonet.h
+  HDRINST usr/include/linux/dccp.h
+  HDRINST usr/include/linux/falloc.h
+  HDRINST usr/include/linux/seg6_hmac.h
+  HDRINST usr/include/linux/posix_acl.h
+  HDRINST usr/include/linux/nfs.h
+  HDRINST usr/include/linux/if_bridge.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_ah.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_CLUSTERIP.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_REJECT.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_ecn.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_ttl.h
+  HDRINST usr/include/linux/netfilter_ipv4/ip_tables.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_TTL.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_ECN.h
+  HDRINST usr/include/linux/netfilter_ipv4/ipt_LOG.h
+  HDRINST usr/include/linux/android/binder_netlink.h
+  HDRINST usr/include/linux/android/binder.h
+  HDRINST usr/include/linux/android/binderfs.h
+  HDRINST usr/include/linux/incrementalfs.h
+  HDRINST usr/include/linux/rds.h
+  HDRINST usr/include/linux/hpet.h
+  HDRINST usr/include/linux/userfaultfd.h
+  HDRINST usr/include/linux/nfsd/stats.h
+  HDRINST usr/include/linux/nfsd/debug.h
+  HDRINST usr/include/linux/nfsd/cld.h
+  HDRINST usr/include/linux/nfsd/export.h
+  HDRINST usr/include/linux/userio.h
+  HDRINST usr/include/linux/dm-log-userspace.h
+  HDRINST usr/include/linux/nubus.h
+  HDRINST usr/include/linux/virtio_i2c.h
+  HDRINST usr/include/linux/vsockmon.h
+  HDRINST usr/include/linux/cn_proc.h
+  HDRINST usr/include/linux/irqnr.h
+  HDRINST usr/include/linux/virtio_blk.h
+  HDRINST usr/include/linux/iommufd.h
+  HDRINST usr/include/linux/mei.h
+  HDRINST usr/include/linux/screen_info.h
+  HDRINST usr/include/linux/kfd_ioctl.h
+  HDRINST usr/include/linux/tps6594_pfsm.h
+  HDRINST usr/include/linux/kdev_t.h
+  HDRINST usr/include/linux/synclink.h
+  HDRINST usr/include/linux/kernel.h
+  HDRINST usr/include/linux/gsmmux.h
+  HDRINST usr/include/linux/cycx_cfm.h
+  HDRINST usr/include/linux/sonypi.h
+  HDRINST usr/include/linux/atm_eni.h
+  HDRINST usr/include/linux/vesa.h
+  HDRINST usr/include/linux/serial.h
+  HDRINST usr/include/linux/coda.h
+  HDRINST usr/include/linux/tipc.h
+  HDRINST usr/include/linux/shm.h
+  HDRINST usr/include/linux/msdos_fs.h
+  HDRINST usr/include/linux/xdp_diag.h
+  HDRINST usr/include/linux/nilfs2_ondisk.h
+  HDRINST usr/include/linux/in6.h
+  HDRINST usr/include/linux/pidfd.h
+  HDRINST usr/include/linux/stm.h
+  HDRINST usr/include/linux/uleds.h
+  HDRINST usr/include/linux/thermal.h
+  HDRINST usr/include/linux/if_arp.h
+  HDRINST usr/include/linux/times.h
+  HDRINST usr/include/linux/rpmsg_types.h
+  HDRINST usr/include/linux/i2c.h
+  HDRINST usr/include/linux/apm_bios.h
+  HDRINST usr/include/linux/elf-em.h
+  HDRINST usr/include/linux/atm_zatm.h
+  HDRINST usr/include/linux/cdrom.h
+  HDRINST usr/include/linux/vfio_zdev.h
+  HDRINST usr/include/linux/membarrier.h
+  HDRINST usr/include/linux/bpf_perf_event.h
+  HDRINST usr/include/linux/rpl.h
+  HDRINST usr/include/linux/if_alg.h
+  HDRINST usr/include/linux/prctl.h
+  HDRINST usr/include/linux/ublk_cmd.h
+  HDRINST usr/include/linux/dw100.h
+  HDRINST usr/include/linux/unistd.h
+  HDRINST usr/include/linux/nbd.h
+  HDRINST usr/include/linux/btrfs.h
+  HDRINST usr/include/linux/phonet.h
+  HDRINST usr/include/linux/nl80211.h
+  HDRINST usr/include/linux/if_macsec.h
+  HDRINST usr/include/linux/mman.h
+  HDRINST usr/include/linux/resource.h
+  HDRINST usr/include/linux/if_tunnel.h
+  HDRINST usr/include/linux/virtio_config.h
+  HDRINST usr/include/linux/pcitest.h
+  HDRINST usr/include/linux/target_core_user.h
+  HDRINST usr/include/linux/dvb/frontend.h
+  HDRINST usr/include/linux/dvb/audio.h
+  HDRINST usr/include/linux/dvb/net.h
+  HDRINST usr/include/linux/dvb/dmx.h
+  HDRINST usr/include/linux/dvb/video.h
+  HDRINST usr/include/linux/dvb/ca.h
+  HDRINST usr/include/linux/dvb/version.h
+  HDRINST usr/include/linux/dvb/osd.h
+  HDRINST usr/include/linux/const.h
+  HDRINST usr/include/linux/aspeed-video.h
+  HDRINST usr/include/linux/nsfs.h
+  HDRINST usr/include/linux/atmdev.h
+  HDRINST usr/include/linux/fdreg.h
+  HDRINST usr/include/linux/atmbr2684.h
+  HDRINST usr/include/linux/matroxfb.h
+  HDRINST usr/include/linux/if_eql.h
+  HDRINST usr/include/misc/cxl.h
+  HDRINST usr/include/misc/uacce/hisi_qm.h
+  HDRINST usr/include/misc/uacce/uacce.h
+  HDRINST usr/include/misc/pvpanic.h
+  HDRINST usr/include/misc/xilinx_sdfec.h
+  HDRINST usr/include/misc/ocxl.h
+  HDRINST usr/include/misc/mrvl_cn10k_dpi.h
+  HDRINST usr/include/misc/fastrpc.h
+  HDRINST usr/include/mtd/ubi-user.h
+  HDRINST usr/include/mtd/nftl-user.h
+  HDRINST usr/include/mtd/mtd-abi.h
+  HDRINST usr/include/mtd/mtd-user.h
+  HDRINST usr/include/mtd/inftl-user.h
+  HDRINST usr/include/rdma/mlx5_user_ioctl_verbs.h
+  HDRINST usr/include/rdma/rdma_netlink.h
+  HDRINST usr/include/rdma/mlx4-abi.h
+  HDRINST usr/include/rdma/ib_user_verbs.h
+  HDRINST usr/include/rdma/ib_user_ioctl_cmds.h
+  HDRINST usr/include/rdma/siw-abi.h
+  HDRINST usr/include/rdma/ocrdma-abi.h
+  HDRINST usr/include/rdma/efa-abi.h
+  HDRINST usr/include/rdma/mlx5_user_ioctl_cmds.h
+  HDRINST usr/include/rdma/rdma_user_ioctl_cmds.h
+  HDRINST usr/include/rdma/rdma_user_cm.h
+  HDRINST usr/include/rdma/mthca-abi.h
+  HDRINST usr/include/rdma/bnxt_re-abi.h
+  HDRINST usr/include/rdma/rdma_user_ioctl.h
+  HDRINST usr/include/rdma/hfi/hfi1_user.h
+  HDRINST usr/include/rdma/hfi/hfi1_ioctl.h
+  HDRINST usr/include/rdma/mlx5-abi.h
+  HDRINST usr/include/rdma/irdma-abi.h
+  HDRINST usr/include/rdma/qedr-abi.h
+  HDRINST usr/include/rdma/ib_user_sa.h
+  HDRINST usr/include/rdma/cxgb4-abi.h
+  HDRINST usr/include/rdma/ib_user_mad.h
+  HDRINST usr/include/rdma/hns-abi.h
+  HDRINST usr/include/rdma/rdma_user_rxe.h
+  HDRINST usr/include/rdma/mana-abi.h
+  HDRINST usr/include/rdma/vmw_pvrdma-abi.h
+  HDRINST usr/include/rdma/rvt-abi.h
+  HDRINST usr/include/rdma/ib_user_ioctl_verbs.h
+  HDRINST usr/include/rdma/erdma-abi.h
+  HDRINST usr/include/regulator/regulator.h
+  HDRINST usr/include/scsi/scsi_netlink.h
+  HDRINST usr/include/scsi/scsi_netlink_fc.h
+  HDRINST usr/include/scsi/scsi_bsg_fc.h
+  HDRINST usr/include/scsi/scsi_bsg_ufs.h
+  HDRINST usr/include/scsi/fc/fc_ns.h
+  HDRINST usr/include/scsi/fc/fc_els.h
+  HDRINST usr/include/scsi/fc/fc_gs.h
+  HDRINST usr/include/scsi/fc/fc_fs.h
+  HDRINST usr/include/scsi/scsi_bsg_mpi3mr.h
+  HDRINST usr/include/scsi/cxlflash_ioctl.h
+  HDRINST usr/include/sound/asequencer.h
+  HDRINST usr/include/sound/sof/abi.h
+  HDRINST usr/include/sound/sof/header.h
+  HDRINST usr/include/sound/sof/fw.h
+  HDRINST usr/include/sound/sof/tokens.h
+  HDRINST usr/include/sound/firewire.h
+  HDRINST usr/include/sound/usb_stream.h
+  HDRINST usr/include/sound/asound_fm.h
+  HDRINST usr/include/sound/intel/avs/tokens.h
+  HDRINST usr/include/sound/compress_params.h
+  HDRINST usr/include/sound/asound.h
+  HDRINST usr/include/sound/compress_offload.h
+  HDRINST usr/include/sound/asoc.h
+  HDRINST usr/include/sound/snd_ar_tokens.h
+  HDRINST usr/include/sound/skl-tplg-interface.h
+  HDRINST usr/include/sound/sfnt_info.h
+  HDRINST usr/include/sound/tlv.h
+  HDRINST usr/include/sound/sb16_csp.h
+  HDRINST usr/include/sound/hdspm.h
+  HDRINST usr/include/sound/scarlett2.h
+  HDRINST usr/include/sound/emu10k1.h
+  HDRINST usr/include/sound/hdsp.h
+  HDRINST usr/include/sound/snd_sst_tokens.h
+  HDRINST usr/include/video/edid.h
+  HDRINST usr/include/video/sisfb.h
+  HDRINST usr/include/video/uvesafb.h
+  HDRINST usr/include/xen/gntalloc.h
+  HDRINST usr/include/xen/evtchn.h
+  HDRINST usr/include/xen/privcmd.h
+  HDRINST usr/include/xen/gntdev.h
+  HDRINST usr/include/linux/version.h
+  HDRINST usr/include/asm/auxvec.h
+  HDRINST usr/include/asm/fcntl.h
+  HDRINST usr/include/asm/byteorder.h
+  HDRINST usr/include/asm/param.h
+  HDRINST usr/include/asm/bitsperlong.h
+  HDRINST usr/include/asm/perf_regs.h
+  HDRINST usr/include/asm/setup.h
+  HDRINST usr/include/asm/ptrace.h
+  HDRINST usr/include/asm/signal.h
+  HDRINST usr/include/asm/sve_context.h
+  HDRINST usr/include/asm/kvm.h
+  HDRINST usr/include/asm/posix_types.h
+  HDRINST usr/include/asm/hwcap.h
+  HDRINST usr/include/asm/sigcontext.h
+  HDRINST usr/include/asm/ucontext.h
+  HDRINST usr/include/asm/statfs.h
+  HDRINST usr/include/asm/bpf_perf_event.h
+  HDRINST usr/include/asm/unistd.h
+  HDRINST usr/include/asm/mman.h
+  HDRINST usr/include/asm/kvm_para.h
+  HDRINST usr/include/asm/swab.h
+  HDRINST usr/include/asm/sembuf.h
+  HDRINST usr/include/asm/unistd_64.h
+  HDRINST usr/include/asm/termbits.h
+  HDRINST usr/include/asm/ioctl.h
+  HDRINST usr/include/asm/poll.h
+  HDRINST usr/include/asm/siginfo.h
+  HDRINST usr/include/asm/stat.h
+  HDRINST usr/include/asm/types.h
+  HDRINST usr/include/asm/termios.h
+  HDRINST usr/include/asm/socket.h
+  HDRINST usr/include/asm/sockios.h
+  HDRINST usr/include/asm/shmbuf.h
+  HDRINST usr/include/asm/errno.h
+  HDRINST usr/include/asm/ioctls.h
+  HDRINST usr/include/asm/ipcbuf.h
+  HDRINST usr/include/asm/msgbuf.h
+  HDRINST usr/include/asm/resource.h
+make[1]: *** [/home/runner/work/_temp/kernel/Makefile:242: __sub-make] Error 2
+make[1]: Leaving directory '/home/runner/work/_temp/kernel/out'
+make: *** [Makefile:242: __sub-make] Error 2
+[17:33:06] 编译失败，用 V=1 -j1 复跑前 200 行定位
+make  -C /home/runner/work/_temp/kernel/out \
+-f /home/runner/work/_temp/kernel/Makefile Image
+make[1]: Entering directory '/home/runner/work/_temp/kernel/out'
+make --no-print-directory -C /home/runner/work/_temp/kernel/out \
+-f /home/runner/work/_temp/kernel/Makefile Image
+ln -fsn .. source
+# GEN     Makefile
+  { echo "# Automatically generated by ../Makefile: don't edit"; echo "include ../Makefile"; } > Makefile
+test -e .gitignore || \
+{ echo "# this is build directory, ignore it"; echo "*"; } > .gitignore
+make -f ../scripts/Makefile.build obj=arch/arm64/tools gen-hyprel
+make -f ../scripts/Makefile.build obj=scripts/basic
+make -f ../scripts/Makefile.build obj=scripts/dtc
+make -f ../scripts/Makefile.build obj=scripts
+make -f ../scripts/Makefile.build obj=scripts/gendwarfksyms \
+need-builtin= \
+need-modorder= \
+
+# HOSTCC  scripts/gendwarfksyms/gendwarfksyms.o
+  clang -Wp,-MMD,scripts/gendwarfksyms/.gendwarfksyms.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts/gendwarfksyms -c -o scripts/gendwarfksyms/gendwarfksyms.o ../scripts/gendwarfksyms/gendwarfksyms.c
+# HOSTCC  scripts/gendwarfksyms/cache.o
+  clang -Wp,-MMD,scripts/gendwarfksyms/.cache.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts/gendwarfksyms -c -o scripts/gendwarfksyms/cache.o ../scripts/gendwarfksyms/cache.c
+# HOSTCC  scripts/gendwarfksyms/die.o
+  clang -Wp,-MMD,scripts/gendwarfksyms/.die.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts/gendwarfksyms -c -o scripts/gendwarfksyms/die.o ../scripts/gendwarfksyms/die.c
+# HOSTCC  scripts/gendwarfksyms/dwarf.o
+  clang -Wp,-MMD,scripts/gendwarfksyms/.dwarf.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts/gendwarfksyms -c -o scripts/gendwarfksyms/dwarf.o ../scripts/gendwarfksyms/dwarf.c
+# HOSTCC  scripts/gendwarfksyms/kabi.o
+  clang -Wp,-MMD,scripts/gendwarfksyms/.kabi.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts/gendwarfksyms -c -o scripts/gendwarfksyms/kabi.o ../scripts/gendwarfksyms/kabi.c
+# HOSTCC  scripts/gendwarfksyms/symbols.o
+  clang -Wp,-MMD,scripts/gendwarfksyms/.symbols.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts/gendwarfksyms -c -o scripts/gendwarfksyms/symbols.o ../scripts/gendwarfksyms/symbols.c
+# HOSTCC  scripts/gendwarfksyms/types.o
+  clang -Wp,-MMD,scripts/gendwarfksyms/.types.o.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts/gendwarfksyms -c -o scripts/gendwarfksyms/types.o ../scripts/gendwarfksyms/types.c
+# HOSTLD  scripts/gendwarfksyms/gendwarfksyms
+  clang   -o scripts/gendwarfksyms/gendwarfksyms scripts/gendwarfksyms/gendwarfksyms.o scripts/gendwarfksyms/cache.o scripts/gendwarfksyms/die.o scripts/gendwarfksyms/dwarf.o scripts/gendwarfksyms/kabi.o scripts/gendwarfksyms/symbols.o scripts/gendwarfksyms/types.o   -ldw -lelf -lz
+make -f ../scripts/Makefile.build obj=scripts/selinux \
+need-builtin= \
+need-modorder= \
+
+make -f ../scripts/Makefile.build obj=scripts/selinux/genheaders \
+need-builtin= \
+need-modorder= \
+
+# HOSTCC  scripts/selinux/genheaders/genheaders
+  clang -Wp,-MMD,scripts/selinux/genheaders/.genheaders.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include -I../include/uapi -I../include -I../security/selinux/include  -I ./scripts/selinux/genheaders   -o scripts/selinux/genheaders/genheaders ../scripts/selinux/genheaders/genheaders.c   
+make -f ../scripts/Makefile.build obj=scripts/selinux/mdp \
+need-builtin= \
+need-modorder= \
+
+# HOSTCC  scripts/selinux/mdp/mdp
+  clang -Wp,-MMD,scripts/selinux/mdp/.mdp.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include -I../include/uapi -I../include -I../security/selinux/include -I./include  -I ./scripts/selinux/mdp   -o scripts/selinux/mdp/mdp ../scripts/selinux/mdp/mdp.c   
+# HOSTCC  scripts/kallsyms
+  clang -Wp,-MMD,scripts/.kallsyms.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts   -o scripts/kallsyms ../scripts/kallsyms.c   
+# HOSTCC  scripts/sorttable
+  clang -Wp,-MMD,scripts/.sorttable.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include  -I../tools/include -I ./scripts   -o scripts/sorttable ../scripts/sorttable.c   -lpthread
+# HOSTCC  scripts/asn1_compiler
+  clang -Wp,-MMD,scripts/.asn1_compiler.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include  -I../include -I ./scripts   -o scripts/asn1_compiler ../scripts/asn1_compiler.c   
+# HOSTCC  scripts/sign-file
+  clang -Wp,-MMD,scripts/.sign-file.d -Wall -Wmissing-prototypes -Wstrict-prototypes -O2 -fomit-frame-pointer -std=gnu11   -I ../scripts/include   -I ./scripts   -o scripts/sign-file ../scripts/sign-file.c   -lcrypto 
+set -e; mkdir -p include/config/; trap "rm -f include/config/.tmp_kernel.release" EXIT; { ../scripts/setlocalversion ..; } > include/config/.tmp_kernel.release; if [ ! -r include/config/kernel.release ] || ! cmp -s include/config/kernel.release include/config/.tmp_kernel.release; then : '  UPD     include/config/kernel.release'; mv -f include/config/.tmp_kernel.release include/config/kernel.release; fi
+make -f ../scripts/Makefile.asm-headers obj=arch/arm64/include/generated/uapi/asm \
+generic=include/uapi/asm-generic
+make -f ../scripts/Makefile.asm-headers obj=arch/arm64/include/generated/asm \
+generic=include/asm-generic
+set -e; mkdir -p include/generated/uapi/linux/; trap "rm -f include/generated/uapi/linux/.tmp_version.h" EXIT; { 	if [ 69 -gt 255 ]; then echo \#define LINUX_VERSION_CODE 396543; else echo \#define LINUX_VERSION_CODE 396357; fi; echo '#define KERNEL_VERSION(a,b,c) (((a) << 16) + ((b) << 8) + ((c) > 255 ? 255 : (c)))'; echo \#define LINUX_VERSION_MAJOR 6; echo \#define LINUX_VERSION_PATCHLEVEL 12; echo \#define LINUX_VERSION_SUBLEVEL 69; } > include/generated/uapi/linux/.tmp_version.h; if [ ! -r include/generated/uapi/linux/version.h ] || ! cmp -s include/generated/uapi/linux/version.h include/generated/uapi/linux/.tmp_version.h; then : '  UPD     include/generated/uapi/linux/version.h'; mv -f include/generated/uapi/linux/.tmp_version.h include/generated/uapi/linux/version.h; fi
+set -e; mkdir -p include/generated/; trap "rm -f include/generated/.tmp_compile.h" EXIT; { ../scripts/mkcompile_h "aarch64" "Android (12833971, +pgo, +bolt, +lto, +mlgo, based on r536225) clang version 19.0.1 (https://android.googlesource.com/toolchain/llvm-project b3a530ec6537146650e42be89f1089e9a3588460)" "ld.lld"; } > include/generated/.tmp_compile.h; if [ ! -r include/generated/compile.h ] || ! cmp -s include/generated/compile.h include/generated/.tmp_compile.h; then : '  UPD     include/generated/compile.h'; mv -f include/generated/.tmp_compile.h include/generated/compile.h; fi
+../scripts/remove-stale-files
+set -e; mkdir -p include/generated/; trap "rm -f include/generated/.tmp_utsrelease.h" EXIT; { 	if [ `echo -n "6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k-g6d4b572007c3-dirty" | wc -c ` -gt 64 ]; then echo '"6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k-g6d4b572007c3-dirty" exceeds 64 characters' >&2; exit 1; fi; echo \#define UTS_RELEASE \"6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k-g6d4b572007c3-dirty\"; } > include/generated/.tmp_utsrelease.h; if [ ! -r include/generated/utsrelease.h ] || ! cmp -s include/generated/utsrelease.h include/generated/.tmp_utsrelease.h; then : '  UPD     include/generated/utsrelease.h'; mv -f include/generated/.tmp_utsrelease.h include/generated/utsrelease.h; fi
+"6.12.69-android16-6-g43b5ab7e247d-abogki561813157-4k-g6d4b572007c3-dirty" exceeds 64 characters
+make[2]: *** [/home/runner/work/_temp/kernel/Makefile:1365: include/generated/utsrelease.h] Error 1
+make[1]: *** [/home/runner/work/_temp/kernel/Makefile:242: __sub-make] Error 2
+make[1]: Leaving directory '/home/runner/work/_temp/kernel/out'
+make: *** [Makefile:242: __sub-make] Error 2
+[17:33:08] === 复跑结束 ===
