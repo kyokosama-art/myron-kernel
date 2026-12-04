@@ -3,7 +3,7 @@ name: build-myron
 on:
   push:
     branches: [ main ]
-    paths-ignore: [ '**.md' ]
+    paths-ignore: [ '**.md', 'build.log' ]
   workflow_dispatch:
     inputs:
       ksu_repo:
@@ -53,11 +53,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ github.token }}
 
       - name: 构建
         run: |
           set -Eeuo pipefail
-          LOG="$RUNNER_TEMP/build.log"; : > "$LOG"
+          LOG="$GITHUB_WORKSPACE/build.log"; : > "$LOG"
           KDIR="$RUNNER_TEMP/kernel"; TC="$RUNNER_TEMP/tc"; OUT="$KDIR/out"
 
           KSU_REPO="${KSU_REPO:-SukiSU-Nova/SukiSU-Nova}"
@@ -67,34 +69,6 @@ jobs:
           STOCK_RELEASE="6.12.${STOCK_SUBLEVEL}${STOCK_LOCALVERSION}"
 
           log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$LOG"; }
-
-          report() {
-            code=$?
-            log "===== 失败，退出码 $code ====="
-            esc() { sed 's/\r$//' | sed 's/%/%25/g' | awk 'BEGIN{ORS="%0A"} {print}'; }
-            if [ -s "$LOG" ]; then
-              # 定位第一处真正的错误，取上下文
-              L=$(grep -nE '(^|[^a-z])error:|fatal error:|undefined reference|No rule to make target' "$LOG" | head -1 | cut -d: -f1)
-              if [ -n "${L:-}" ]; then
-                S=$(( L > 12 ? L - 12 : 1 )); E=$(( L + 40 ))
-                MSG=$(sed -n "${S},${E}p" "$LOG" | esc)
-                echo "::error title=first-error-line-${L}::${MSG:0:60000}"
-              fi
-              MSG2=$(tail -n 40 "$LOG" | esc)
-              echo "::error title=log-tail::${MSG2:0:60000}"
-            fi
-            # 完整日志上传为 release 资产（可匿名下载）
-            cp "$LOG" "$GITHUB_WORKSPACE/build.log" 2>/dev/null || true
-            if [ -n "${GH_TOKEN:-}" ] && [ -f "$GITHUB_WORKSPACE/build.log" ]; then
-              TAG="logs-${GITHUB_RUN_NUMBER}"
-              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "失败日志 $TAG" \
-                --notes "run ${GITHUB_RUN_NUMBER} 构建失败，附完整日志。" >/dev/null 2>&1 || true
-              gh release upload "$TAG" "$GITHUB_WORKSPACE/build.log#build.log" --repo "$GITHUB_REPOSITORY" --clobber >/dev/null 2>&1 || true
-              log "日志已上传: $TAG"
-            fi
-            exit $code
-          }
-          trap report ERR
 
           log "参数: ksu=$KSU_REPO ref=${KSU_REF:-default} susfs=$SUSFS_REF skip_susfs=$SKIP_SUSFS branch=$KERNEL_BRANCH"
 
@@ -108,8 +82,10 @@ jobs:
           mkdir -p "$TC"
           curl -LSs "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz" | tar -xz -C "$TC"
           export PATH="$TC/bin:$PATH"
-          log "$(clang --version | head -1)"
-          for t in ld.lld llvm-strip pahole; do printf '%-12s %s\n' "$t" "$(command -v $t || echo MISSING)" | tee -a "$LOG"; done
+          log "clang: $(clang --version | head -1)"
+          for t in clang ld.lld llvm-strip llvm-ar pahole make; do
+            printf '%-12s %s\n' "$t" "$(command -v $t || echo MISSING)" | tee -a "$LOG"
+          done
 
           log "===== 3/8 源码 ====="
           git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$KDIR" >>"$LOG" 2>&1
@@ -123,7 +99,7 @@ jobs:
           else
             git clone --depth=1 "https://github.com/$KSU_REPO" "$KDIR/KernelSU" >>"$LOG" 2>&1
           fi
-          ls "$KDIR/KernelSU" | tee -a "$LOG"
+          log "KSU 仓库内容: $(ls "$KDIR/KernelSU" | tr '\n' ' ')"
           if [ -d "$KDIR/KernelSU/kernel" ]; then KSUDIR=../KernelSU/kernel; else KSUDIR=../KernelSU; fi
           log "KSU 内核目录: $KSUDIR"
           ln -sfn "$KSUDIR" drivers/kernelsu
@@ -141,7 +117,7 @@ jobs:
             P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name "*add_susfs*${KERNEL_BRANCH}*.patch" | head -1)
             if [ -z "$P" ]; then P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name '*add_susfs*.patch' | head -1); fi
             log "补丁: ${P:-NONE}"
-            [ -n "$P" ] || { log "未找到 SUSFS 补丁"; false; }
+            [ -n "$P" ] || { log "未找到 SUSFS 补丁"; exit 1; }
             patch -p1 --forward --no-backup-if-mismatch < "$P" >>"$LOG" 2>&1
             log "SUSFS 应用完成"
           fi
@@ -173,17 +149,27 @@ jobs:
             fi
           } >> out/.config
           if [ -n "${EXTRA_CONFIG:-}" ]; then
-            echo "--- 追加自定义配置 ---"; echo "$EXTRA_CONFIG" | tee -a "$LOG"
+            log "--- 追加自定义配置 ---"
+            echo "$EXTRA_CONFIG" | tee -a "$LOG"
             echo "$EXTRA_CONFIG" >> out/.config
           fi
           make ARCH=arm64 LLVM=1 O=out olddefconfig >>"$LOG" 2>&1
           log "--- 生效项 ---"
-          grep -E '^(CONFIG_KSU=|CONFIG_KSU_SUSFS=|CONFIG_LOCALVERSION=|CONFIG_LTO|CONFIG_CFI_CLANG=|CONFIG_MODULES=|CONFIG_TRIM_UNUSED_KSYMS=)' out/.config | tee -a "$LOG" || true
-          grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; false; }
+          grep -E '^(CONFIG_ARM64=|CONFIG_KSU=|CONFIG_KSU_SUSFS=|CONFIG_LOCALVERSION=|CONFIG_LTO|CONFIG_CFI_CLANG=|CONFIG_MODULES=|CONFIG_TRIM_UNUSED_KSYMS=)' out/.config | tee -a "$LOG" || true
+          log "--- .config 头部 ---"
+          head -5 out/.config | tee -a "$LOG" || true
+          grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; exit 1; }
 
           log "===== 8/8 编译 ====="
-          make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image 2>&1 | tee -a "$LOG" | tail -n 20
-          [ -f "$OUT/arch/arm64/boot/Image" ] || { log "未产出 Image"; false; }
+          if make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image >>"$LOG" 2>&1; then
+            log "编译成功"
+          else
+            log "编译失败，用 V=1 -j1 复跑前 200 行定位"
+            timeout 300 make -j1 ARCH=arm64 LLVM=1 O=out Image V=1 2>&1 | head -200 >>"$LOG" || true
+            log "=== 复跑结束 ==="
+            exit 1
+          fi
+          [ -f "$OUT/arch/arm64/boot/Image" ] || { log "未产出 Image"; exit 1; }
           log "Image: $(stat -c%s "$OUT/arch/arm64/boot/Image") 字节"
           log "utsrelease: $(cat "$OUT/include/generated/utsrelease.h" 2>/dev/null || echo UNKNOWN)"
           grep -q "$STOCK_RELEASE" "$OUT/include/generated/utsrelease.h" && log "release 与原厂一致 OK" || log "警告: release 不匹配"
@@ -208,7 +194,7 @@ jobs:
             --image "$GITHUB_WORKSPACE/artifacts/boot_myron.img" \
             --partition_name boot --partition_size 100663296 \
             --key "$T/testkey.pem" --algorithm SHA256_RSA2048 >>"$LOG" 2>&1
-          if [ "$(stat -c%s "$GITHUB_WORKSPACE/artifacts/boot_myron.img")" = "100663296" ]; then
+          if [ "$(stat -c%s "$GITHUB_WORKSPACE/artifacts/boot_myron.img" 2>/dev/null)" = "100663296" ]; then
             gzip -9 -c "$GITHUB_WORKSPACE/artifacts/boot_myron.img" > "$GITHUB_WORKSPACE/artifacts/boot_myron.img.gz"
             log "boot.img 重打包成功"
           else
@@ -223,3 +209,15 @@ jobs:
             --notes "release: ${STOCK_RELEASE}" >>"$LOG" 2>&1 || true
           gh release upload "$TAG" "$GITHUB_WORKSPACE"/artifacts/* --repo "$GITHUB_REPOSITORY" --clobber >>"$LOG" 2>&1 || true
           log "===== 完成 ====="
+
+      - name: 提交日志（无论成败）
+        if: always()
+        run: |
+          set -e
+          if [ ! -f build.log ]; then echo "无日志"; exit 0; fi
+          wc -l build.log
+          git config user.name "ci-bot"
+          git config user.email "ci-bot@users.noreply.github.com"
+          git add -f build.log
+          git commit -m "ci: 构建日志 run $GITHUB_RUN_NUMBER [skip ci]" || echo "无变化"
+          git push origin HEAD:main || echo "推送失败"
