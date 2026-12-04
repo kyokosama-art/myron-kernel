@@ -1,0 +1,116 @@
+name: build-myron
+
+# 触发：推送到 main，或手动 Run workflow
+on:
+  push:
+    branches: [ main ]
+    paths-ignore: [ '**.md' ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 240
+    env:
+      KERNEL_BRANCH: android16-6.12
+      CLANG_VER: clang-r536225
+      VENDOR_CFG_URL: https://raw.githubusercontent.com/yuwenhua653/android_kernel_xiaomi_sm8850/myron/native-kbuild/arch/arm64/configs/vendor/myron_GKI.config
+      SUSFS_ARCHIVE: https://gitlab.com/simonpunk/susfs4ksu/-/archive/gki-android16-6.12/susfs4ksu-gki-android16-6.12.tar.gz
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装依赖
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bc bison flex libssl-dev libelf-dev \
+            lz4 zstd cpio rsync xz-utils python3 git curl ca-certificates patch
+
+      - name: 工具链 clang-r536225（对齐原厂）
+        run: |
+          mkdir -p "$HOME/tc"
+          curl -LSs "https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz" \
+            | tar -xz -C "$HOME/tc"
+          echo "$HOME/tc/bin" >> "$GITHUB_PATH"
+          "$HOME/tc/bin/clang" --version | head -2
+
+      - name: 拉取 ACK 源码
+        run: |
+          git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$HOME/kernel"
+          cd "$HOME/kernel"
+          head -5 Makefile
+          git log --oneline -1
+
+      - name: 集成 KernelSU（SukiSU-Nova 内置）
+        run: |
+          cd "$HOME/kernel"
+          git clone --depth=1 https://github.com/SukiSU-Nova/SukiSU-Nova KernelSU
+          ln -sfn ../KernelSU/kernel drivers/kernelsu
+          grep -q kernelsu drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
+          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
+          echo "--- drivers/Makefile tail ---"; tail -3 drivers/Makefile
+
+      - name: 应用 SUSFS 补丁
+        run: |
+          cd "$HOME/kernel"
+          curl -LSs -o /tmp/susfs.tar.gz "$SUSFS_ARCHIVE"
+          mkdir -p /tmp/susfs && tar -xzf /tmp/susfs.tar.gz -C /tmp/susfs --strip-components=1
+          echo "--- kernel_patches ---"; ls /tmp/susfs/kernel_patches/ | head -20
+          P="$(find /tmp/susfs/kernel_patches -name '*add_susfs*gki-android16-6.12*.patch' | head -1)"
+          echo "selected patch: $P"
+          test -n "$P"
+          patch -p1 --forward < "$P"
+
+      - name: 生成配置（gki_defconfig + myron vendor fragment）
+        run: |
+          cd "$HOME/kernel"
+          mkdir -p arch/arm64/configs/vendor
+          curl -LSs -o arch/arm64/configs/vendor/myron_GKI.config "$VENDOR_CFG_URL"
+          wc -l arch/arm64/configs/vendor/myron_GKI.config
+
+          make ARCH=arm64 LLVM=1 O=out gki_defconfig
+          cat arch/arm64/configs/vendor/myron_GKI.config >> out/.config
+
+          cat >> out/.config <<'EOF'
+          CONFIG_KSU=y
+          CONFIG_KSU_SUSFS=y
+          CONFIG_KSU_SUSFS_SUS_PATH=y
+          CONFIG_KSU_SUSFS_SUS_MOUNT=y
+          CONFIG_KSU_SUSFS_SUS_KSTAT=y
+          CONFIG_KSU_SUSFS_SPOOF_UNAME=y
+          CONFIG_KSU_SUSFS_ENABLE_LOG=y
+          CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
+          CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
+          CONFIG_KSU_SUSFS_OPEN_REDIRECT=y
+          EOF
+
+          make ARCH=arm64 LLVM=1 O=out olddefconfig
+          echo "=== 生效的关键项 ==="
+          grep -E 'CONFIG_KSU|CONFIG_SUSFS|CONFIG_LTO|CONFIG_CFI_CLANG|CONFIG_MODULES=' out/.config || true
+
+      - name: 编译内核
+        run: |
+          cd "$HOME/kernel"
+          make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image 2>&1 | tail -80
+
+      - name: 产物与校验
+        run: |
+          cd "$HOME/kernel"
+          ls -lh out/arch/arm64/boot/Image
+          gzip -9 -c out/arch/arm64/boot/Image > "$GITHUB_WORKSPACE/Image.gz"
+          cp out/.config "$GITHUB_WORKSPACE/kernel.config"
+          echo "=== 版本串 ==="
+          strings -a out/arch/arm64/boot/Image | grep -m3 "Linux version 6.12" || true
+          echo "=== SUSFS 符号 ==="
+          strings -a out/arch/arm64/boot/Image | grep -c susfs || true
+          echo "=== KSU 符号 ==="
+          strings -a out/arch/arm64/boot/Image | grep -c kernelsu || true
+
+      - name: 上传产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: myron-kernel
+          path: |
+            Image.gz
+            kernel.config
+          retention-days: 30
