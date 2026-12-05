@@ -314,8 +314,12 @@ jobs:
                        CONFIG_BASIC_MODVERSIONS CONFIG_DEBUG_INFO_BTF CONFIG_TRIM_UNUSED_KSYMS \
                        CONFIG_RUST CONFIG_ANDROID_BINDER_IPC_RUST CONFIG_PARTITION_PERCPU; do
                 # 必须加 || true：set -e + pipefail 下 grep 无匹配会让赋值语句失败并终止脚本
-                v=$(grep -E "^${k}=" out/.config | head -1 || true)
-                [ -z "$v" ] && v="${k} = (符号在 ACK 源码中不存在，需小米私有补丁)"
+                # 同时匹配 "=y/=n/=值" 与 "# X is not set" 两种形式
+                v=$(grep -E "^(${k}=|# ${k} is not set)" out/.config | head -1 || true)
+                # 注意：.config 中完全缺失某符号有两种可能——源码无此 Kconfig，
+                # 或依赖不满足被 kconfig 省略（例如 CONFIG_RUST 需要可用的 rustc）。
+                # 不能仅凭 .config 断言"源码不存在"，需回 ACK 源码 grep 确认。
+                [ -z "$v" ] && v="${k} = (配置中无此符号：源码无此 Kconfig，或依赖不满足被 kconfig 省略)"
                 log "  $v"
               done
               log "SUSFS 开关已生效 OK"
