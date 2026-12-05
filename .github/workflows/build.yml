@@ -85,7 +85,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq \
             bc bison flex libssl-dev libelf-dev libdw-dev lz4 zstd cpio rsync \
-            xz-utils python3 git curl ca-certificates patch dwarves kmod
+            xz-utils python3 git curl ca-certificates patch dwarves kmod \
+            cmake zlib1g-dev libbpf-dev pkg-config
 
           log "===== 2/8 工具链 $CLANG_VER ====="
           mkdir -p "$TC"
@@ -120,6 +121,42 @@ jobs:
             printf '%-12s %s\n' "$t" "$(command -v $t || echo MISSING)"
           done
           command -v clang >/dev/null || { log "clang 不可用"; exit 1; }
+
+          log "===== 2.5 自建 pahole ====="
+          # Ubuntu 24.04 的 pahole 1.25 有 MAX_PERCPU_VAR_CNT=4096 硬上限，本内核 per-CPU
+          # 变量超过它 → "Reached the limit of per-CPU variables: 4096" → BTF 生成失败。
+          # 上游 v1.27 起已移除该限制；这里用 v1.26 + 抬高常量自建。
+          # 不能简单关 BTF：原厂带 BTF，缺失会让依赖 CO-RE 的 eBPF 程序加载失败。
+          PAHOLE_OK=0
+          if git clone --depth=1 -b v1.26 https://github.com/acmel/dwarves "$RUNNER_TEMP/dwarves" >>"$LOG" 2>&1; then
+            sed -i 's/#define MAX_PERCPU_VAR_CNT 4096/#define MAX_PERCPU_VAR_CNT 65535/' "$RUNNER_TEMP/dwarves/btf_encoder.c"
+            if grep -q "MAX_PERCPU_VAR_CNT 65535" "$RUNNER_TEMP/dwarves/btf_encoder.c"; then
+              log "上限已抬到 65535（BTF DATASEC vlen 为 u16）"
+            else
+              log "警告: 常量替换未生效"
+            fi
+            if cmake -S "$RUNNER_TEMP/dwarves" -B "$RUNNER_TEMP/dwarves/build" \
+                 -DCMAKE_BUILD_TYPE=Release -DLIBBPF_EMBEDDED=OFF >>"$LOG" 2>&1 \
+               && cmake --build "$RUNNER_TEMP/dwarves/build" -j"$(nproc)" >>"$LOG" 2>&1; then
+              mkdir -p "$RUNNER_TEMP/pa"
+              find "$RUNNER_TEMP/dwarves/build" -name pahole -type f -exec cp {} "$RUNNER_TEMP/pa/pahole" \;
+              if [ -x "$RUNNER_TEMP/pa/pahole" ]; then
+                export PATH="$RUNNER_TEMP/pa:$PATH"
+                log "自建 pahole: $(pahole --version 2>&1 | head -1) @ $(command -v pahole)"
+                PAHOLE_OK=1
+              fi
+            else
+              log "pahole 自建失败，日志尾部:"
+              tail -n 25 "$LOG"
+            fi
+          else
+            log "dwarves 克隆失败"
+          fi
+          if [ "$PAHOLE_OK" != "1" ]; then
+            log "警告: 沿用系统 pahole；为避免构建中断，本次关闭 BTF（功能降级）"
+            export EXTRA_CONFIG="${EXTRA_CONFIG:-}
+          # CONFIG_DEBUG_INFO_BTF is not set"
+          fi
 
           log "===== 3/8 源码 ====="
           git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$KDIR"
