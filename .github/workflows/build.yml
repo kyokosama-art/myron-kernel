@@ -291,16 +291,17 @@ jobs:
           log "===== 重打包 boot.img ====="
           set +e
           T="$RUNNER_TEMP/bt"; mkdir -p "$T"
-          git clone --depth=1 https://android.googlesource.com/platform/system/tools/mkbootimg "$T/mk"
           curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT" | base64 -d > "$T/avbtool.py"
           curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa2048.pem?format=TEXT" | base64 -d > "$T/testkey.pem"
           gzip -9 -c "$OUT/arch/arm64/boot/Image" > "$GITHUB_WORKSPACE/artifacts/Image.gz"
-          python3 "$T/mk/mkbootimg.py" --header_version 4 --pagesize 4096 \
-            --kernel "$GITHUB_WORKSPACE/artifacts/Image.gz" --cmdline "" \
-            --output "$GITHUB_WORKSPACE/artifacts/boot_myron.img"
+          # 手工构造镜像，字段对齐已验证可用的社区镜像（该机型公开可用版本）：
+          #   header 4096 字节，仅 kernel_size/@20/@40 非零；gzip 内核；尾部零填充至页边界；
+          #   不含 boot signature（社区镜像同样没有，证明非必需）
+          python3 -c "import struct,sys; p=open(sys.argv[1],'rb').read(); PAGE=4096; h=bytearray(PAGE); h[0:8]=b'ANDROID!'; struct.pack_into('<I',h,8,len(p)); struct.pack_into('<I',h,20,0x630); struct.pack_into('<I',h,40,4); b=bytearray(h)+p; b+=b'\x00'*((-len(b))%PAGE); open(sys.argv[2],'wb').write(bytes(b)); print('未加 AVB 的镜像: %d 字节 (kernel %d)'%(len(b),len(p)))" "$GITHUB_WORKSPACE/artifacts/Image.gz" "$GITHUB_WORKSPACE/artifacts/boot_myron.img"
           python3 "$T/avbtool.py" add_hash_footer \
             --image "$GITHUB_WORKSPACE/artifacts/boot_myron.img" \
             --partition_name boot --partition_size 100663296 \
+            --do_not_generate_fec \
             --key "$T/testkey.pem" --algorithm SHA256_RSA2048
           if [ "$(stat -c%s "$GITHUB_WORKSPACE/artifacts/boot_myron.img" 2>/dev/null)" = "100663296" ]; then
             gzip -9 -c "$GITHUB_WORKSPACE/artifacts/boot_myron.img" > "$GITHUB_WORKSPACE/artifacts/boot_myron.img.gz"
