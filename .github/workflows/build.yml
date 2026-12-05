@@ -313,7 +313,8 @@ jobs:
                        CONFIG_LTO_NONE CONFIG_CFI_CLANG CONFIG_EXTENDED_MODVERSIONS \
                        CONFIG_BASIC_MODVERSIONS CONFIG_DEBUG_INFO_BTF CONFIG_TRIM_UNUSED_KSYMS \
                        CONFIG_RUST CONFIG_ANDROID_BINDER_IPC_RUST CONFIG_PARTITION_PERCPU; do
-                v=$(grep -E "^${k}=" out/.config | head -1)
+                # 必须加 || true：set -e + pipefail 下 grep 无匹配会让赋值语句失败并终止脚本
+                v=$(grep -E "^${k}=" out/.config | head -1 || true)
                 [ -z "$v" ] && v="${k} = (符号在 ACK 源码中不存在，需小米私有补丁)"
                 log "  $v"
               done
@@ -354,7 +355,8 @@ jobs:
           set +e
           T="$RUNNER_TEMP/bt"; mkdir -p "$T"
           curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT" | base64 -d > "$T/avbtool.py"
-          curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa2048.pem?format=TEXT" | base64 -d > "$T/testkey.pem"
+          # 原厂与社区镜像的 vbmeta 均为 RSA4096（签名 512 字节 / vbmeta 2432），这里对齐
+          curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa4096.pem?format=TEXT" | base64 -d > "$T/testkey.pem"
           gzip -9 -c "$OUT/arch/arm64/boot/Image" > "$GITHUB_WORKSPACE/artifacts/Image.gz"
           # 手工构造镜像，字段对齐已验证可用的社区镜像（该机型公开可用版本）：
           #   header 4096 字节，仅 kernel_size/@20/@40 非零；gzip 内核；尾部零填充至页边界；
@@ -363,7 +365,7 @@ jobs:
           python3 "$T/avbtool.py" add_hash_footer \
             --image "$GITHUB_WORKSPACE/artifacts/boot_myron.img" \
             --partition_name boot --partition_size 100663296 \
-            --key "$T/testkey.pem" --algorithm SHA256_RSA2048
+            --key "$T/testkey.pem" --algorithm SHA256_RSA4096
           if [ "$(stat -c%s "$GITHUB_WORKSPACE/artifacts/boot_myron.img" 2>/dev/null)" = "100663296" ]; then
             gzip -9 -c "$GITHUB_WORKSPACE/artifacts/boot_myron.img" > "$GITHUB_WORKSPACE/artifacts/boot_myron.img.gz"
             log "boot.img 重打包成功"
