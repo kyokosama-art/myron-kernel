@@ -188,14 +188,21 @@ jobs:
           grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
           grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/^endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
 
-          # 关键修复：KSU 的 Kbuild 用 KSU_KERNEL_DIR := $(srctree)/$(src) 推导头文件路径。
+          # 关键修复：KSU 的 Kbuild 用 KSU_KERNEL_DIR := $(srctree)/$(src) 推导路径。
           # 在 O=out 外构建时 kbuild 已把 src 设为 $(srctree)/$(obj)，导致 $(srctree) 被拼接两次，
-          # 生成 -I../../drivers/kernelsu/include（多一层 ../，目录不存在），klog.h / uapi/*.h 全部找不到。
-          # 用绝对路径追加，绕开这个推导。
+          # 生成 -I../../drivers/kernelsu/include（多一层 ../，目录不存在），klog.h / uapi/*.h 找不到，
+          # preinit/runner.c 也会报 "No rule to make target"。
+          # 该变量由 ifndef 保护、srcroot 分支仅在外部模块构建生效，
+          # 因此在文件顶部前置绝对路径即可全局覆盖（含 include 与 preinit 规则）。
           KSU_ABS="$(pwd)/drivers/kernelsu"
-          printf '\n# fix: out-of-tree build double-prefixes srctree\nccflags-y += -I%s -I%s/include\n' "$KSU_ABS" "$KSU_ABS" >> drivers/kernelsu/Kbuild
-          log "Kbuild 追加绝对 include: $(tail -2 drivers/kernelsu/Kbuild | tr '\n' ' ')"
+          printf '%s\n' \
+            "# fix: out-of-tree build double-prefixes srctree" \
+            "KSU_KERNEL_DIR := ${KSU_ABS}" > /tmp/ksu_head.mk
+          cat /tmp/ksu_head.mk drivers/kernelsu/Kbuild > /tmp/Kbuild.new
+          mv /tmp/Kbuild.new drivers/kernelsu/Kbuild
+          log "Kbuild 头部覆盖: $(head -2 drivers/kernelsu/Kbuild | tr '\n' ' ')"
           test -f drivers/kernelsu/include/klog.h || { log "错误: include/klog.h 缺失"; exit 1; }
+          test -f drivers/kernelsu/preinit/runner/runner.c || { log "错误: preinit/runner.c 缺失"; exit 1; }
 
           log "===== 6/8 对齐原厂 release ====="
           sed -i "s/^SUBLEVEL = .*/SUBLEVEL = ${STOCK_SUBLEVEL}/" Makefile
