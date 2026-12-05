@@ -275,6 +275,11 @@ jobs:
             echo "CONFIG_MODVERSIONS=y"
             echo "CONFIG_GENDWARFKSYMS=y"
             echo "CONFIG_EXTENDED_MODVERSIONS=y"
+            # 对齐原厂的两项 ABI 相关配置（ACK HEAD 默认值已漂移）：
+            # GKI_TASK_STRUCT_VENDOR_SIZE_MAX 原厂 1024 / ACK HEAD 1280 —— 影响 vendor 模块访问
+            # task_struct 厂商保留区的偏移；CFI_ICALL_NORMALIZE_INTEGERS 原厂 y / ACK HEAD n。
+            echo "CONFIG_GKI_TASK_STRUCT_VENDOR_SIZE_MAX=1024"
+            echo "CONFIG_CFI_ICALL_NORMALIZE_INTEGERS=y"
             echo "CONFIG_KSU=y"
             if [ "$SKIP_SUSFS" != "true" ]; then
               echo "CONFIG_KSU_SUSFS=y"
@@ -303,6 +308,15 @@ jobs:
           grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; exit 1; }
           if [ "$SKIP_SUSFS" != "true" ]; then
             if grep -q '^CONFIG_KSU_SUSFS=y' out/.config; then
+              log "--- 对齐原厂项生效情况 ---"
+              for k in CONFIG_GKI_TASK_STRUCT_VENDOR_SIZE_MAX CONFIG_CFI_ICALL_NORMALIZE_INTEGERS \
+                       CONFIG_LTO_NONE CONFIG_CFI_CLANG CONFIG_EXTENDED_MODVERSIONS \
+                       CONFIG_BASIC_MODVERSIONS CONFIG_DEBUG_INFO_BTF CONFIG_TRIM_UNUSED_KSYMS \
+                       CONFIG_RUST CONFIG_ANDROID_BINDER_IPC_RUST CONFIG_PARTITION_PERCPU; do
+                v=$(grep -E "^${k}=" out/.config | head -1)
+                [ -z "$v" ] && v="${k} = (符号在 ACK 源码中不存在，需小米私有补丁)"
+                log "  $v"
+              done
               log "SUSFS 开关已生效 OK"
             else
               log "!!! SUSFS-NOT-ENABLED !!! CONFIG_KSU_SUSFS 未进入 .config"
