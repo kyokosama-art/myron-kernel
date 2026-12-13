@@ -15,8 +15,7 @@ object HookEntry : IYukiHookXposedInit {
     override fun onHook() = encase {
         loadApp(name = "com.tencent.mobileqq") {
             if (processName != packageName) return@loadApp
-            // 宿主进程内需显式指定模块包名，才能读到 LSPosed 共享配置
-            val kv = prefs(Config.PREFS, modulePackageName)
+            val kv = prefs(Config.PREFS)
             val enabled = Feature.entries
                 .associateWith { kv.getBoolean(it.key, it.default) }
                 .filterValues { it }

@@ -4,7 +4,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TabWidget
 import android.widget.TextView
-import com.highcapable.yukihookapi.hook.factory.method
 import com.highcapable.yukihookapi.hook.log.YLog
 import com.highcapable.yukihookapi.hook.param.PackageParam
 import org.luckypray.dexkit.wrap.DexMethod
@@ -15,7 +14,7 @@ fun PackageParam.installHooks(cl: ClassLoader, targets: Map<Target, String>, on:
     fun install(f: Feature, block: () -> Unit) {
         if (f in on) runCatching(block).onFailure { YLog.error("${f.name} 安装失败", it) }
     }
-    fun method(t: Target) = DexMethod(targets.getValue(t)).getMethodInstance(cl).method
+    fun method(t: Target) = DexMethod(targets.getValue(t)).getMethodInstance(cl)
     fun methods(cls: String, vararg names: String) =
         cl.loadClass("com.tencent.mobileqq.$cls").declaredMethods.filter { it.name in names }
             .also { require(it.isNotEmpty()) { "$cls 未找到方法" } }

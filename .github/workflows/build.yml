@@ -32,10 +32,10 @@ jobs:
         with:
           cache-read-only: false
 
-      - name: Build debug + release
+      - name: Build debug
         run: |
           chmod +x ./gradlew
-          ./gradlew :app:assembleDebug :app:assembleRelease --stacktrace
+          ./gradlew :app:assembleDebug --stacktrace
 
       - name: Collect APKs
         run: |

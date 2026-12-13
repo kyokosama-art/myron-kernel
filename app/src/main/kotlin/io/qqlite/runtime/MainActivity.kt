@@ -1,6 +1,5 @@
 package io.qqlite.runtime
 
-import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -15,7 +14,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.highcapable.yukihookapi.YukiHookAPI
 import com.highcapable.yukihookapi.hook.factory.prefs
-import com.highcapable.yukihookapi.hook.factory.prefsContext
 import com.tencent.mmkv.MMKV
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
@@ -29,18 +27,15 @@ import top.yukonga.miuix.kmp.theme.darkColorScheme as miuixDark
 import top.yukonga.miuix.kmp.theme.lightColorScheme as miuixLight
 
 class MainActivity : ComponentActivity() {
-    private lateinit var prefsCtx: Context
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         MMKV.initialize(this)
         val kv = MMKV.mmkvWithID(Config.PREFS)
-        // 模块自身进程内读取共享配置需显式指定模块包名
-        prefsCtx = prefsContext(modulePackageName = packageName)
 
         // MMKV 为主存储；镜像到 LSPosed 共享配置供 QQ 进程读取
-        fun mirror(key: String, value: Boolean) = prefsCtx.prefs(Config.PREFS).edit { putBoolean(key, value) }
+        fun mirror(key: String, value: Boolean) = prefs(Config.PREFS).edit { putBoolean(key, value) }
         Feature.entries.forEach { mirror(it.key, kv.decodeBool(it.key, it.default)) }
 
         setContent {
