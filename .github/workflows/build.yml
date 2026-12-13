@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, qqlite-ci]
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
