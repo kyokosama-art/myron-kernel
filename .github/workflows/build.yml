@@ -1,404 +1,68 @@
-name: build-myron
+name: Build APK
 
 on:
   push:
-    branches: [ main ]
-    paths-ignore: [ '**.md', 'build.log' ]
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
   workflow_dispatch:
-    inputs:
-      ksu_repo:
-        description: 'KernelSU 仓库 (owner/repo)'
-        required: false
-        default: 'tiann/KernelSU'
-      ksu_ref:
-        description: 'KernelSU 分支（留空用默认分支）'
-        required: false
-        default: ''
-      susfs_ref:
-        description: 'SUSFS 分支/标签'
-        required: false
-        default: 'gki-android16-6.12'
-      skip_susfs:
-        description: '跳过 SUSFS（true 则不集成）'
-        required: false
-        default: 'false'
-      kernel_branch:
-        description: 'ACK 内核分支'
-        required: false
-        default: 'android16-6.12'
-      extra_config:
-        description: '追加到 .config 的额外配置（每行一个）'
-        required: false
-        default: ''
 
 permissions:
   contents: write
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 300
-    env:
-      NEEDRESTART_MODE: a
-      DEBIAN_FRONTEND: noninteractive
-      KSU_REPO: ${{ inputs.ksu_repo }}
-      KSU_REF: ${{ inputs.ksu_ref }}
-      SUSFS_REF: ${{ inputs.susfs_ref }}
-      SKIP_SUSFS: ${{ inputs.skip_susfs }}
-      KERNEL_BRANCH: ${{ inputs.kernel_branch }}
-      EXTRA_CONFIG: ${{ inputs.extra_config }}
-      CLANG_VER: clang-r536225
-      VENDOR_CFG_URL: https://raw.githubusercontent.com/yuwenhua653/android_kernel_xiaomi_sm8850/myron/native-kbuild/arch/arm64/configs/vendor/myron_GKI.config
-      STOCK_SUBLEVEL: "69"
-      STOCK_LOCALVERSION: -android16-6-g43b5ab7e247d-abogki561813157-4k
-      GH_TOKEN: ${{ github.token }}
-
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          token: ${{ github.token }}
+          distribution: temurin
+          java-version: "17"
 
-      - name: 缓存工具链
-        uses: actions/cache@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          path: ~/tc
-          key: clang-r536225-v1
+          cache-read-only: false
 
-      - name: 构建
+      - name: Build debug
         run: |
-          set -Eeuo pipefail
-          LOG="$GITHUB_WORKSPACE/build.log"; : > "$LOG"
-          exec >>"$LOG" 2>&1
-          KDIR="$RUNNER_TEMP/kernel"; TC="$HOME/tc"; OUT="$KDIR/out"
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug --stacktrace
 
-          KSU_REPO="${KSU_REPO:-tiann/KernelSU}"
-          SUSFS_REF="${SUSFS_REF:-gki-android16-6.12}"
-          KERNEL_BRANCH="${KERNEL_BRANCH:-android16-6.12}"
-          SKIP_SUSFS="${SKIP_SUSFS:-false}"
-          STOCK_RELEASE="6.12.${STOCK_SUBLEVEL}${STOCK_LOCALVERSION}"
-
-          log() { echo "[$(date -u +%H:%M:%S)] $*"; }
-
-          log "参数: ksu=$KSU_REPO ref=${KSU_REF:-default} susfs=$SUSFS_REF skip_susfs=$SKIP_SUSFS branch=$KERNEL_BRANCH"
-
-          log "===== 1/8 依赖 ====="
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq \
-            bc bison flex libssl-dev libelf-dev libdw-dev lz4 zstd cpio rsync \
-            xz-utils python3 git curl ca-certificates patch dwarves kmod \
-            cmake zlib1g-dev libbpf-dev pkg-config
-
-          log "===== 2/8 工具链 $CLANG_VER ====="
-          mkdir -p "$TC"
-          if [ -x "$TC/bin/clang" ]; then
-            log "缓存命中，跳过下载"
-          else
-            URL="https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive/refs/heads/main/${CLANG_VER}.tar.gz"
-            ok=0
-            for i in 1 2 3; do
-              log "下载尝试 $i: $URL"
-              if curl -fL --retry 3 --retry-delay 3 --retry-all-errors -m 900 -o "$RUNNER_TEMP/clang.tar.gz" "$URL"; then
-                log "下载完成 $(stat -c%s "$RUNNER_TEMP/clang.tar.gz") 字节"
-                if tar -xzf "$RUNNER_TEMP/clang.tar.gz" -C "$TC"; then ok=1; break; fi
-                log "解压失败"
-              else
-                log "下载失败 (curl exit $?)"
-              fi
-              sleep 10
-            done
-            if [ "$ok" != "1" ]; then
-              log "archive 端点不可用，改用 sparse clone"
-              rm -rf "$RUNNER_TEMP/pb"
-              git clone --depth=1 --filter=blob:none --sparse \
-                https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86 "$RUNNER_TEMP/pb"
-              git -C "$RUNNER_TEMP/pb" sparse-checkout set "$CLANG_VER"
-              cp -a "$RUNNER_TEMP/pb/$CLANG_VER/." "$TC/"
-            fi
-          fi
-          export PATH="$TC/bin:$PATH"
-          log "clang: $(clang --version 2>&1 | head -1)"
-          for t in clang ld.lld llvm-strip llvm-ar pahole make; do
-            printf '%-12s %s\n' "$t" "$(command -v $t || echo MISSING)"
-          done
-          command -v clang >/dev/null || { log "clang 不可用"; exit 1; }
-
-          log "===== 2.5 自建 pahole ====="
-          # Ubuntu 24.04 的 pahole 1.25 有 MAX_PERCPU_VAR_CNT=4096 硬上限，本内核 per-CPU
-          # 变量超过它 → "Reached the limit of per-CPU variables: 4096" → BTF 生成失败。
-          # 上游 v1.27 起已移除该限制；这里用 v1.26 + 抬高常量自建。
-          # 不能简单关 BTF：原厂带 BTF，缺失会让依赖 CO-RE 的 eBPF 程序加载失败。
-          PAHOLE_OK=0
-          if git clone --depth=1 -b v1.26 https://github.com/acmel/dwarves "$RUNNER_TEMP/dwarves" >>"$LOG" 2>&1; then
-            sed -i 's/#define MAX_PERCPU_VAR_CNT 4096/#define MAX_PERCPU_VAR_CNT 65535/' "$RUNNER_TEMP/dwarves/btf_encoder.c"
-            if grep -q "MAX_PERCPU_VAR_CNT 65535" "$RUNNER_TEMP/dwarves/btf_encoder.c"; then
-              log "上限已抬到 65535（BTF DATASEC vlen 为 u16）"
-            else
-              log "警告: 常量替换未生效"
-            fi
-            if cmake -S "$RUNNER_TEMP/dwarves" -B "$RUNNER_TEMP/dwarves/build" \
-                 -DCMAKE_BUILD_TYPE=Release -DLIBBPF_EMBEDDED=OFF >>"$LOG" 2>&1 \
-               && cmake --build "$RUNNER_TEMP/dwarves/build" -j"$(nproc)" >>"$LOG" 2>&1; then
-              mkdir -p "$RUNNER_TEMP/pa"
-              find "$RUNNER_TEMP/dwarves/build" -name pahole -type f -exec cp {} "$RUNNER_TEMP/pa/pahole" \;
-              if [ -x "$RUNNER_TEMP/pa/pahole" ]; then
-                export PATH="$RUNNER_TEMP/pa:$PATH"
-                log "自建 pahole: $(pahole --version 2>&1 | head -1) @ $(command -v pahole)"
-                PAHOLE_OK=1
-              fi
-            else
-              log "pahole 自建失败，日志尾部:"
-              tail -n 25 "$LOG"
-            fi
-          else
-            log "dwarves 克隆失败"
-          fi
-          if [ "$PAHOLE_OK" != "1" ]; then
-            log "警告: 沿用系统 pahole；为避免构建中断，本次关闭 BTF（功能降级）"
-            export EXTRA_CONFIG="${EXTRA_CONFIG:-}
-          # CONFIG_DEBUG_INFO_BTF is not set"
-          fi
-
-          log "===== 3/8 源码 ====="
-          git clone --depth=1 -b "$KERNEL_BRANCH" https://android.googlesource.com/kernel/common "$KDIR"
-          cd "$KDIR"
-          log "原始版本: $(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) =' Makefile | tr '\n' ' ')"
-          log "HEAD: $(git log --oneline -1)"
-
-          # UTS_RELEASE 有 64 字符上限；原厂版本串本身已 52 字符，
-          # Makefile 的 filechk_kernel.release 就是直接执行 scripts/setlocalversion $(srctree)，
-          # 整个 release 串（版本号 + CONFIG_LOCALVERSION + scm 后缀）都由它输出。
-          # 所以不能用 exit 0 中和——那会让 UTS_RELEASE 变成空串，vendor 模块 vermagic 全废。
-          # 必须让它精确吐出原厂串，同时不再追加 -g<hash>-dirty（会撑破 64 字符上限）。
-          printf '#!/bin/sh\necho "%s"\n' "$STOCK_RELEASE" > scripts/setlocalversion
-          chmod +x scripts/setlocalversion
-          log "setlocalversion 已固定为原厂串: $STOCK_RELEASE"
-          test "$(sh scripts/setlocalversion .)" = "$STOCK_RELEASE" \
-            || { log "错误: setlocalversion 输出不符"; exit 1; }
-
-          log "===== 4/8 KernelSU 内置 ====="
-          if [ -n "${KSU_REF:-}" ]; then
-            git clone --depth=1 -b "$KSU_REF" "https://github.com/$KSU_REPO" "$KDIR/KernelSU"
-          else
-            git clone --depth=1 "https://github.com/$KSU_REPO" "$KDIR/KernelSU"
-          fi
-          log "KSU 仓库内容: $(ls "$KDIR/KernelSU" | tr '\n' ' ')"
-
-          log "===== 5/8 SUSFS ====="
-          if [ "$SKIP_SUSFS" = "true" ]; then
-            log "按要求跳过 SUSFS"
-          else
-            mkdir -p "$RUNNER_TEMP/susfs"
-            curl -fL --retry 3 -m 300 -o "$RUNNER_TEMP/susfs.tar.gz" \
-              "https://gitlab.com/simonpunk/susfs4ksu/-/archive/${SUSFS_REF}/susfs4ksu-${SUSFS_REF}.tar.gz"
-            tar -xzf "$RUNNER_TEMP/susfs.tar.gz" -C "$RUNNER_TEMP/susfs" --strip-components=1
-            P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name "*add_susfs*${KERNEL_BRANCH}*.patch" | head -1)
-            if [ -z "$P" ]; then P=$(find "$RUNNER_TEMP/susfs/kernel_patches" -name '*add_susfs*.patch' | head -1); fi
-            log "补丁: ${P:-NONE}"
-            [ -n "$P" ] || { log "未找到 SUSFS 补丁"; exit 1; }
-            patch -p1 --forward --no-backup-if-mismatch < "$P"
-            # 三个新增源文件不在 patch 内，需单独拷入（README 步骤 6）
-            cp "$RUNNER_TEMP/susfs/kernel_patches/fs/susfs.c" fs/susfs.c
-            cp "$RUNNER_TEMP/susfs/kernel_patches/include/linux/susfs.h" include/linux/susfs.h
-            cp "$RUNNER_TEMP/susfs/kernel_patches/include/linux/susfs_def.h" include/linux/susfs_def.h
-            log "已拷入 fs/susfs.c、include/linux/susfs.h、susfs_def.h"
-            log "fs/Makefile 中的 susfs 行: $(grep -n 'susfs' fs/Makefile | tr '\n' ' ')"
-            log "内核侧 SUSFS 补丁应用完成"
-
-            # KSU 侧补丁：必须打，否则没有 CONFIG_KSU_SUSFS 选项
-            KP="$RUNNER_TEMP/susfs/kernel_patches/KernelSU/10_enable_susfs_for_ksu.patch"
-            if [ -f "$KP" ]; then
-              log "应用 KSU 侧补丁: $KP"
-              ( cd "$KDIR/KernelSU" && patch -p1 --forward --no-backup-if-mismatch < "$KP" ) || log "KSU 侧补丁存在 hunk 失败"
-              REJ=$(find "$KDIR/KernelSU" -name '*.rej' 2>/dev/null | wc -l)
-              log "KSU 侧补丁 .rej 数量: $REJ"
-              find "$KDIR/KernelSU" -name '*.rej' 2>/dev/null | while read -r f; do
-                log "--- rej: $f"; head -15 "$f"
-              done
-              log "KSU Kconfig 中的 SUSFS 项: $(grep -c 'KSU_SUSFS' "$KDIR/KernelSU/kernel/Kconfig" || true)"
-            else
-              log "警告: 未找到 KSU 侧补丁 $KP"
-            fi
-          fi
-
-          log "===== 5.5 安装 KSU 到内核树 ====="
-          # 用真实目录而非符号链接：kbuild 对 symlink 解析 $(src) 会多一层 ..，
-          # 导致 -I 指向不存在的路径。include/uapi 是指向仓库根 uapi 的软链，需 -L 解引用
-          rm -rf drivers/kernelsu
-          cp -aL "$KDIR/KernelSU/kernel" drivers/kernelsu
-          log "KSU 文件: $(ls drivers/kernelsu | tr '\n' ' ' | head -c 200)"
-          log "include/uapi: $(ls drivers/kernelsu/include/uapi 2>/dev/null | tr '\n' ' ')"
-          grep -q 'kernelsu' drivers/Makefile || echo 'obj-$(CONFIG_KSU) += kernelsu/' >> drivers/Makefile
-          grep -q 'drivers/kernelsu/Kconfig' drivers/Kconfig || sed -i '/^endmenu/i source "drivers/kernelsu/Kconfig"' drivers/Kconfig
-
-          # 关键修复：KSU 的 Kbuild 用 KSU_KERNEL_DIR := $(srctree)/$(src) 推导路径。
-          # 在 O=out 外构建时 kbuild 已把 src 设为 $(srctree)/$(obj)，导致 $(srctree) 被拼接两次，
-          # 生成 -I../../drivers/kernelsu/include（多一层 ../，目录不存在），klog.h / uapi/*.h 找不到，
-          # preinit/runner.c 也会报 "No rule to make target"。
-          # 该变量由 ifndef 保护、srcroot 分支仅在外部模块构建生效，
-          # 因此在文件顶部前置绝对路径即可全局覆盖（含 include 与 preinit 规则）。
-          KSU_ABS="$(pwd)/drivers/kernelsu"
-          printf '%s\n' \
-            "# fix: out-of-tree build double-prefixes srctree" \
-            "KSU_KERNEL_DIR := ${KSU_ABS}" > /tmp/ksu_head.mk
-          cat /tmp/ksu_head.mk drivers/kernelsu/Kbuild > /tmp/Kbuild.new
-          mv /tmp/Kbuild.new drivers/kernelsu/Kbuild
-          log "Kbuild 头部覆盖: $(head -2 drivers/kernelsu/Kbuild | tr '\n' ' ')"
-          test -f drivers/kernelsu/include/klog.h || { log "错误: include/klog.h 缺失"; exit 1; }
-          test -f drivers/kernelsu/preinit/runner/runner.c || { log "错误: preinit/runner.c 缺失"; exit 1; }
-
-          log "===== 6/8 对齐原厂 release ====="
-          sed -i "s/^SUBLEVEL = .*/SUBLEVEL = ${STOCK_SUBLEVEL}/" Makefile
-          log "Makefile: $(grep -E '^(VERSION|PATCHLEVEL|SUBLEVEL) =' Makefile | tr '\n' ' ')"
-
-          log "===== 7/8 配置 ====="
-          rm -rf "$OUT"
-          make ARCH=arm64 LLVM=1 O=out gki_defconfig
-          mkdir -p arch/arm64/configs/vendor
-          curl -fL --retry 3 -m 120 -o arch/arm64/configs/vendor/myron_GKI.config "$VENDOR_CFG_URL"
-          log "vendor fragment: $(wc -l < arch/arm64/configs/vendor/myron_GKI.config) 行"
-          cat arch/arm64/configs/vendor/myron_GKI.config >> out/.config
-          {
-            echo "CONFIG_LOCALVERSION=\"${STOCK_LOCALVERSION}\""
-            # gendwarfksyms 依赖 DWARF 生成模块符号 CRC。
-            # DEBUG_INFO 是被 choice 成员 select 的符号，必须显式打开 choice 成员
-            echo "CONFIG_DEBUG_KERNEL=y"
-            echo "# CONFIG_DEBUG_INFO_NONE is not set"
-            echo "CONFIG_DEBUG_INFO_DWARF5=y"
-            echo "# CONFIG_DEBUG_INFO_DWARF4 is not set"
-            echo "CONFIG_DEBUG_INFO=y"
-            # Ubuntu 22.04 的 libdw(0.186) 不支持 zstd 压缩的 DWARF 段，
-            # gendwarfksyms 会报 "no debugging information"，因此不压缩
-            echo "# CONFIG_DEBUG_INFO_COMPRESSED_ZSTD is not set"
-            echo "CONFIG_DEBUG_INFO_COMPRESSED_NONE=y"
-            echo "CONFIG_DEBUG_INFO_BTF=y"
-            echo "CONFIG_DEBUG_INFO_BTF_MODULES=y"
-            echo "CONFIG_MODVERSIONS=y"
-            echo "CONFIG_GENDWARFKSYMS=y"
-            echo "CONFIG_EXTENDED_MODVERSIONS=y"
-            # 对齐原厂的两项 ABI 相关配置（ACK HEAD 默认值已漂移）：
-            # GKI_TASK_STRUCT_VENDOR_SIZE_MAX 原厂 1024 / ACK HEAD 1280 —— 影响 vendor 模块访问
-            # task_struct 厂商保留区的偏移；CFI_ICALL_NORMALIZE_INTEGERS 原厂 y / ACK HEAD n。
-            echo "CONFIG_GKI_TASK_STRUCT_VENDOR_SIZE_MAX=1024"
-            echo "CONFIG_CFI_ICALL_NORMALIZE_INTEGERS=y"
-            echo "CONFIG_KSU=y"
-            if [ "$SKIP_SUSFS" != "true" ]; then
-              echo "CONFIG_KSU_SUSFS=y"
-              echo "CONFIG_KSU_SUSFS_SUS_PATH=y"
-              echo "CONFIG_KSU_SUSFS_SUS_MOUNT=y"
-              echo "CONFIG_KSU_SUSFS_SUS_KSTAT=y"
-              echo "CONFIG_KSU_SUSFS_SPOOF_UNAME=y"
-              echo "CONFIG_KSU_SUSFS_ENABLE_LOG=y"
-              echo "CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y"
-              echo "CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y"
-              echo "CONFIG_KSU_SUSFS_OPEN_REDIRECT=y"
-            fi
-          } >> out/.config
-          if [ -n "${EXTRA_CONFIG:-}" ]; then
-            log "--- 追加自定义配置 ---"
-            echo "$EXTRA_CONFIG"
-            echo "$EXTRA_CONFIG" >> out/.config
-          fi
-          make ARCH=arm64 LLVM=1 O=out olddefconfig
-          log "--- 生效项 ---"
-          grep -E '^(CONFIG_ARM64=|CONFIG_KSU=|CONFIG_KSU_SUSFS=|CONFIG_LOCALVERSION=|CONFIG_LTO|CONFIG_CFI_CLANG=|CONFIG_MODULES=|CONFIG_TRIM_UNUSED_KSYMS=)' out/.config || true
-          log "--- .config 头部 ---"
-          head -5 out/.config || true
-          log "--- DEBUG/符号版本 生效情况 ---"
-          grep -E 'DEBUG_INFO|DEBUG_KERNEL|GENDWARF|MODVERSIONS|^CONFIG_LTO|^CONFIG_CFI' out/.config || log "(无匹配)"
-          grep -q '^CONFIG_KSU=y' out/.config || { log "CONFIG_KSU 未生效"; exit 1; }
-          if [ "$SKIP_SUSFS" != "true" ]; then
-            if grep -q '^CONFIG_KSU_SUSFS=y' out/.config; then
-              log "--- 对齐原厂项生效情况 ---"
-              for k in CONFIG_GKI_TASK_STRUCT_VENDOR_SIZE_MAX CONFIG_CFI_ICALL_NORMALIZE_INTEGERS \
-                       CONFIG_LTO_NONE CONFIG_CFI_CLANG CONFIG_EXTENDED_MODVERSIONS \
-                       CONFIG_BASIC_MODVERSIONS CONFIG_DEBUG_INFO_BTF CONFIG_TRIM_UNUSED_KSYMS \
-                       CONFIG_RUST CONFIG_ANDROID_BINDER_IPC_RUST CONFIG_PARTITION_PERCPU; do
-                # 必须加 || true：set -e + pipefail 下 grep 无匹配会让赋值语句失败并终止脚本
-                # 同时匹配 "=y/=n/=值" 与 "# X is not set" 两种形式
-                v=$(grep -E "^(${k}=|# ${k} is not set)" out/.config | head -1 || true)
-                # 注意：.config 中完全缺失某符号有两种可能——源码无此 Kconfig，
-                # 或依赖不满足被 kconfig 省略（例如 CONFIG_RUST 需要可用的 rustc）。
-                # 不能仅凭 .config 断言"源码不存在"，需回 ACK 源码 grep 确认。
-                [ -z "$v" ] && v="${k} = (配置中无此符号：源码无此 Kconfig，或依赖不满足被 kconfig 省略)"
-                log "  $v"
-              done
-              log "SUSFS 开关已生效 OK"
-            else
-              log "!!! SUSFS-NOT-ENABLED !!! CONFIG_KSU_SUSFS 未进入 .config"
-              grep -c 'KSU_SUSFS' out/.config || true
-            fi
-          fi
-
-          log "===== 8/8 编译 ====="
-          if make -j"$(nproc)" ARCH=arm64 LLVM=1 O=out Image; then
-            log "编译成功"
-          else
-            log "编译失败，用 V=1 -j1 复跑前 200 行定位"
-            timeout 300 make -j1 ARCH=arm64 LLVM=1 O=out Image V=1 2>&1 | head -200 || true
-            log "=== 复跑结束 ==="
-            exit 1
-          fi
-          [ -f "$OUT/arch/arm64/boot/Image" ] || { log "未产出 Image"; exit 1; }
-          log "Image: $(stat -c%s "$OUT/arch/arm64/boot/Image") 字节"
-          log "utsrelease: $(cat "$OUT/include/generated/utsrelease.h" 2>/dev/null || echo UNKNOWN)"
-          grep -q "$STOCK_RELEASE" "$OUT/include/generated/utsrelease.h" \
-            && log "release 与原厂一致 OK" \
-            || { log "错误: utsrelease.h 与原厂不符，实际内容: $(cat "$OUT/include/generated/utsrelease.h")"; exit 1; }
-          # 再从 Image 本体确认一次（防 utsrelease.h 与实际不符）
-          strings -a "$OUT/arch/arm64/boot/Image" | grep -q "Linux version ${STOCK_RELEASE} " \
-            || { log "错误: Image 内未找到原厂版本串"; exit 1; }
-          log "Image 内版本串校验通过"
-
-          mkdir -p "$GITHUB_WORKSPACE/artifacts"
-          cp "$OUT/arch/arm64/boot/Image" "$GITHUB_WORKSPACE/artifacts/Image"
-          cp "$OUT/.config" "$GITHUB_WORKSPACE/artifacts/kernel.config"
-          log "SUSFS 符号: $(strings -a "$OUT/arch/arm64/boot/Image" | grep -c susfs || true)"
-          log "KSU 符号: $(strings -a "$OUT/arch/arm64/boot/Image" | grep -ci kernelsu || true)"
-
-          log "===== 重打包 boot.img ====="
-          set +e
-          T="$RUNNER_TEMP/bt"; mkdir -p "$T"
-          curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/avbtool.py?format=TEXT" | base64 -d > "$T/avbtool.py"
-          # 原厂与社区镜像的 vbmeta 均为 RSA4096（签名 512 字节 / vbmeta 2432），这里对齐
-          curl -fsL --retry 3 "https://android.googlesource.com/platform/external/avb/+/refs/heads/main/test/data/testkey_rsa4096.pem?format=TEXT" | base64 -d > "$T/testkey.pem"
-          gzip -9 -c "$OUT/arch/arm64/boot/Image" > "$GITHUB_WORKSPACE/artifacts/Image.gz"
-          # 手工构造镜像，字段对齐已验证可用的社区镜像（该机型公开可用版本）：
-          #   header 4096 字节，仅 kernel_size/@20/@40 非零；gzip 内核；尾部零填充至页边界；
-          #   不含 boot signature（社区镜像同样没有，证明非必需）
-          python3 -c "import struct,sys; p=open(sys.argv[1],'rb').read(); PAGE=4096; h=bytearray(PAGE); h[0:8]=b'ANDROID!'; struct.pack_into('<I',h,8,len(p)); struct.pack_into('<I',h,20,0x630); struct.pack_into('<I',h,40,4); b=bytearray(h)+p; b+=b'\x00'*((-len(b))%PAGE); open(sys.argv[2],'wb').write(bytes(b)); print('未加 AVB 的镜像: %d 字节 (kernel %d)'%(len(b),len(p)))" "$GITHUB_WORKSPACE/artifacts/Image.gz" "$GITHUB_WORKSPACE/artifacts/boot_myron.img"
-          python3 "$T/avbtool.py" add_hash_footer \
-            --image "$GITHUB_WORKSPACE/artifacts/boot_myron.img" \
-            --partition_name boot --partition_size 100663296 \
-            --key "$T/testkey.pem" --algorithm SHA256_RSA4096
-          if [ "$(stat -c%s "$GITHUB_WORKSPACE/artifacts/boot_myron.img" 2>/dev/null)" = "100663296" ]; then
-            gzip -9 -c "$GITHUB_WORKSPACE/artifacts/boot_myron.img" > "$GITHUB_WORKSPACE/artifacts/boot_myron.img.gz"
-            log "boot.img 重打包成功"
-          else
-            log "boot.img 大小不符，丢弃"
-            rm -f "$GITHUB_WORKSPACE/artifacts/boot_myron.img"
-          fi
-          set -e
-
-          log "===== 发布 ====="
-          TAG="build-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "myron 内核 $TAG" \
-            --notes "release: ${STOCK_RELEASE}" || true
-          gh release upload "$TAG" "$GITHUB_WORKSPACE"/artifacts/* --repo "$GITHUB_REPOSITORY" --clobber || true
-          log "===== 完成 ====="
-
-      - name: 提交日志（无论成败）
-        if: always()
+      - name: Collect APKs
         run: |
-          set -e
-          if [ ! -f build.log ]; then echo "无日志"; exit 0; fi
-          SZ=$(stat -c%s build.log)
-          echo "日志 $SZ 字节"
-          if [ "$SZ" -gt 1000000 ]; then
-            tail -n 4000 build.log > build.log.trim && mv build.log.trim build.log
-            echo "已截尾至 $(stat -c%s build.log) 字节"
-          fi
-          git config user.name "ci-bot"
-          git config user.email "ci-bot@users.noreply.github.com"
-          git add -f build.log
-          git commit -m "ci: 构建日志 run $GITHUB_RUN_NUMBER [skip ci]" || echo "无变化"
-          git push origin HEAD:main || echo "推送失败"
+          mkdir -p out
+          find app/build/outputs/apk -name "*.apk" -exec cp {} out/ \;
+          ls -lh out
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: qqlite-runtime-apk
+          path: out/*.apk
+          if-no-files-found: error
+
+      - name: Upload build report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-report
+          path: |
+            **/build/reports/**
+            **/build/outputs/logs/**
+          if-no-files-found: ignore
+
+      - name: Attach APKs to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: out/*.apk
+          generate_release_notes: true
