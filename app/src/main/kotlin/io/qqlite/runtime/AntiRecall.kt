@@ -1,7 +1,6 @@
 package io.qqlite.runtime
 
 import com.highcapable.yukihookapi.hook.log.YLog
-import org.luckypray.dexkit.wrap.DexClass
 import java.io.ByteArrayInputStream
 
 /** 极简 protobuf 读取：字段号 -> 值列表（Long 或 ByteArray）。 */
@@ -72,11 +71,10 @@ fun parseRecall(push: ByteArray): Recall? {
 fun insertGrayTip(session: Any, recall: Recall) = runCatching {
     val service = session.javaClass.getMethod("getMsgService").invoke(session) ?: return@runCatching
     val add = service.javaClass.methods.first { it.name == "addLocalJsonGrayTipMsg" }
-    // 会话对象由 QQ 内部 MessageRecord/Contact 体系构造，此处按签名动态解析
-    val contactClass = DexClass("com.tencent.mobileqq.data.MessageRecord").toClass(session.javaClass.classLoader)
-    val contact = contactClass.getConstructor(
-        Int::class.javaPrimitiveType, String::class.java, String::class.java,
-    ).newInstance(recall.chatType, recall.peer, "")
+    // 联系人对象类型由 addLocalJsonGrayTipMsg 的首参签名决定，避免硬编码 QQ 内部类名
+    val contact = add.parameterTypes[0]
+        .getConstructor(Int::class.javaPrimitiveType, String::class.java, String::class.java)
+        .newInstance(recall.chatType, recall.peer, "")
     val text = "有一条消息被撤回，已为你保留"
     val element = add.parameterTypes[1].constructors.first { it.parameterTypes.size == 5 }
         .newInstance(1L, """{"align":"center","items":[{"type":"nor","txt":"$text"}]}""", text, false, null)
